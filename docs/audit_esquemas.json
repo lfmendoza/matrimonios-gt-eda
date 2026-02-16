@@ -1,0 +1,521 @@
+{
+  "schemas": [
+    {
+      "anio": 2012,
+      "n_rows": 84253,
+      "n_cols": 20,
+      "columns": [
+        "DEPREG",
+        "MUPREG",
+        "MESREG",
+        "AÑOREG",
+        "CLAUNI",
+        "EDADHOM",
+        "EDADMUJ",
+        "GETHOM",
+        "GETMUJ",
+        "NACHOM",
+        "NACMUJ",
+        "ESCHOM",
+        "ESCMUJ",
+        "OCUHOM",
+        "OCUMUJ",
+        "DEPOCU",
+        "MUPOCU",
+        "DIAOCU",
+        "MESOCU",
+        "AREAG"
+      ]
+    },
+    {
+      "anio": 2013,
+      "n_rows": 80750,
+      "n_cols": 20,
+      "columns": [
+        "DEPREG",
+        "MUPREG",
+        "MESREG",
+        "AÑOREG",
+        "CLAUNI",
+        "EDADHOM",
+        "EDADMUJ",
+        "PUEHOM",
+        "PUEMUJ",
+        "NACHOM",
+        "NACMUJ",
+        "ESCHOM",
+        "ESCMUJ",
+        "CIUOHOM",
+        "CIUOMUJ",
+        "DEPOCU",
+        "MUPOCU",
+        "DIAOCU",
+        "MESOCU",
+        "AREAGOCU"
+      ]
+    },
+    {
+      "anio": 2014,
+      "n_rows": 79496,
+      "n_cols": 20,
+      "columns": [
+        "DEPREG",
+        "MUPREG",
+        "MESREG",
+        "AÑOREG",
+        "CLAUNI",
+        "EDADHOM",
+        "EDADMUJ",
+        "PUEHOM",
+        "PUEMUJ",
+        "NACHOM",
+        "NACMUJ",
+        "ESCHOM",
+        "ESCMUJ",
+        "CIUOHOM",
+        "CIUOMUJ",
+        "DEPOCU",
+        "MUPOCU",
+        "DIAOCU",
+        "MESOCU",
+        "AREAGOCU"
+      ]
+    },
+    {
+      "anio": 2015,
+      "n_rows": 79177,
+      "n_cols": 23,
+      "columns": [
+        "DEPREG",
+        "MUPREG",
+        "MESREG",
+        "AÑOREG",
+        "AÑOOCU",
+        "CLAUNI",
+        "NUNUHO",
+        "NUNUMU",
+        "EDADHOM",
+        "EDADMUJ",
+        "PUEHOM",
+        "PUEMUJ",
+        "NACHOM",
+        "NACMUJ",
+        "ESCHOM",
+        "ESCMUJ",
+        "CIUOHOM",
+        "CIUOMUJ",
+        "DEPOCU",
+        "MUPOCU",
+        "DIAOCU",
+        "MESOCU",
+        "AREAGOCU"
+      ]
+    },
+    {
+      "anio": 2016,
+      "n_rows": 69613,
+      "n_cols": 23,
+      "columns": [
+        "DEPREG",
+        "MUPREG",
+        "MESREG",
+        "AÑOREG",
+        "AÑOOCU",
+        "CLAUNI",
+        "NUNUHO",
+        "NUNUMU",
+        "EDADHOM",
+        "EDADMUJ",
+        "PUEHOM",
+        "PUEMUJ",
+        "NACHOM",
+        "NACMUJ",
+        "ESCHOM",
+        "ESCMUJ",
+        "CIUOHOM",
+        "CIUOMUJ",
+        "DEPOCU",
+        "MUPOCU",
+        "DIAOCU",
+        "MESOCU",
+        "AREAGOCU"
+      ]
+    },
+    {
+      "anio": 2017,
+      "n_rows": 71597,
+      "n_cols": 23,
+      "columns": [
+        "DEPREG",
+        "MUPREG",
+        "MESREG",
+        "AÑOREG",
+        "AÑOOCU",
+        "CLAUNI",
+        "NUNUHO",
+        "NUNUMU",
+        "EDADHOM",
+        "EDADMUJ",
+        "PUEHOM",
+        "PUEMUJ",
+        "NACHOM",
+        "NACMUJ",
+        "ESCHOM",
+        "ESCMUJ",
+        "CIUOHOM",
+        "CIUOMUJ",
+        "DEPOCU",
+        "MUPOCU",
+        "DIAOCU",
+        "MESOCU",
+        "AREAGOCU"
+      ]
+    },
+    {
+      "anio": 2018,
+      "n_rows": 74777,
+      "n_cols": 22,
+      "columns": [
+        "DEPREG",
+        "MUPREG",
+        "MESREG",
+        "AÑOREG",
+        "AÑOOCU",
+        "CLAUNI",
+        "NUNUHO",
+        "NUNUMU",
+        "EDADHOM",
+        "EDADMUJ",
+        "PUEHOM",
+        "PUEMUJ",
+        "NACHOM",
+        "NACMUJ",
+        "ESCHOM",
+        "ESCMUJ",
+        "CIUOHOM",
+        "CIUOMUJ",
+        "DEPOCU",
+        "MUPOCU",
+        "DIAOCU",
+        "MESOCU"
+      ]
+    },
+    {
+      "anio": 2019,
+      "n_rows": 76928,
+      "n_cols": 22,
+      "columns": [
+        "DEPREG",
+        "MUPREG",
+        "MESREG",
+        "AÑOREG",
+        "AÑOOCU",
+        "CLAUNI",
+        "NUNUHO",
+        "NUNUMU",
+        "EDADHOM",
+        "EDADMUJ",
+        "PUEHOM",
+        "PUEMUJ",
+        "NACHOM",
+        "NACMUJ",
+        "ESCHOM",
+        "ESCMUJ",
+        "CIUOHOM",
+        "CIUOMUJ",
+        "DEPOCU",
+        "MUPOCU",
+        "DIAOCU",
+        "MESOCU"
+      ]
+    },
+    {
+      "anio": 2020,
+      "n_rows": 57387,
+      "n_cols": 22,
+      "columns": [
+        "DEPREG",
+        "MUPREG",
+        "MESREG",
+        "AÑOREG",
+        "AÑOOCU",
+        "CLAUNI",
+        "NUNUHO",
+        "NUNUMU",
+        "EDADHOM",
+        "EDADMUJ",
+        "PUEHOM",
+        "PUEMUJ",
+        "NACHOM",
+        "NACMUJ",
+        "ESCHOM",
+        "ESCMUJ",
+        "CIUOHOM",
+        "CIUOMUJ",
+        "DEPOCU",
+        "MUPOCU",
+        "DIAOCU",
+        "MESOCU"
+      ]
+    },
+    {
+      "anio": 2021,
+      "n_rows": 87480,
+      "n_cols": 22,
+      "columns": [
+        "DEPREG",
+        "MUPREG",
+        "MESREG",
+        "AÑOREG",
+        "AÑOOCU",
+        "CLAUNI",
+        "NUNUHO",
+        "NUNUMU",
+        "EDADHOM",
+        "EDADMUJ",
+        "PUEHOM",
+        "PUEMUJ",
+        "NACHOM",
+        "NACMUJ",
+        "ESCHOM",
+        "ESCMUJ",
+        "CIUOHOM",
+        "CIUOMUJ",
+        "DEPOCU",
+        "MUPOCU",
+        "DIAOCU",
+        "MESOCU"
+      ]
+    },
+    {
+      "anio": 2022,
+      "n_rows": 80875,
+      "n_cols": 22,
+      "columns": [
+        "DEPREG",
+        "MUPREG",
+        "MESREG",
+        "AÑOREG",
+        "AÑOOCU",
+        "CLAUNI",
+        "NUNUHO",
+        "NUNUMU",
+        "EDADHOM",
+        "EDADMUJ",
+        "PUEHOM",
+        "PUEMUJ",
+        "NACHOM",
+        "NACMUJ",
+        "ESCHOM",
+        "ESCMUJ",
+        "CIUOHOM",
+        "CIUOMUJ",
+        "DEPOCU",
+        "MUPOCU",
+        "DIAOCU",
+        "MESOCU"
+      ]
+    }
+  ],
+  "common_columns": [
+    "AÑOREG",
+    "CLAUNI",
+    "DEPOCU",
+    "DEPREG",
+    "DIAOCU",
+    "EDADHOM",
+    "EDADMUJ",
+    "ESCHOM",
+    "ESCMUJ",
+    "MESOCU",
+    "MESREG",
+    "MUPOCU",
+    "MUPREG",
+    "NACHOM",
+    "NACMUJ"
+  ],
+  "all_columns": [
+    "AREAG",
+    "AREAGOCU",
+    "AÑOOCU",
+    "AÑOREG",
+    "CIUOHOM",
+    "CIUOMUJ",
+    "CLAUNI",
+    "DEPOCU",
+    "DEPREG",
+    "DIAOCU",
+    "EDADHOM",
+    "EDADMUJ",
+    "ESCHOM",
+    "ESCMUJ",
+    "GETHOM",
+    "GETMUJ",
+    "MESOCU",
+    "MESREG",
+    "MUPOCU",
+    "MUPREG",
+    "NACHOM",
+    "NACMUJ",
+    "NUNUHO",
+    "NUNUMU",
+    "OCUHOM",
+    "OCUMUJ",
+    "PUEHOM",
+    "PUEMUJ"
+  ],
+  "col_presence": [
+    {
+      "col": "AREAG",
+      "n_anios": 1,
+      "anios": [
+        2012
+      ]
+    },
+    {
+      "col": "AREAGOCU",
+      "n_anios": 5,
+      "anios": [
+        2013,
+        2014,
+        2015,
+        2016,
+        2017
+      ]
+    },
+    {
+      "col": "AÑOOCU",
+      "n_anios": 8,
+      "anios": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022
+      ]
+    },
+    {
+      "col": "CIUOHOM",
+      "n_anios": 10,
+      "anios": [
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022
+      ]
+    },
+    {
+      "col": "CIUOMUJ",
+      "n_anios": 10,
+      "anios": [
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022
+      ]
+    },
+    {
+      "col": "GETHOM",
+      "n_anios": 1,
+      "anios": [
+        2012
+      ]
+    },
+    {
+      "col": "GETMUJ",
+      "n_anios": 1,
+      "anios": [
+        2012
+      ]
+    },
+    {
+      "col": "NUNUHO",
+      "n_anios": 8,
+      "anios": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022
+      ]
+    },
+    {
+      "col": "NUNUMU",
+      "n_anios": 8,
+      "anios": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022
+      ]
+    },
+    {
+      "col": "OCUHOM",
+      "n_anios": 1,
+      "anios": [
+        2012
+      ]
+    },
+    {
+      "col": "OCUMUJ",
+      "n_anios": 1,
+      "anios": [
+        2012
+      ]
+    },
+    {
+      "col": "PUEHOM",
+      "n_anios": 10,
+      "anios": [
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022
+      ]
+    },
+    {
+      "col": "PUEMUJ",
+      "n_anios": 10,
+      "anios": [
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022
+      ]
+    }
+  ]
+}

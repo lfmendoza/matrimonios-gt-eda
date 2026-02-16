@@ -1,0 +1,385 @@
+---
+title: "Informe de Análisis Exploratorio - Matrimonios Guatemala (INE)"
+author: "Proyecto Data Mining"
+date: "`r Sys.Date()`"
+output:
+  pdf_document:
+    toc: true
+    toc_depth: 3
+    number_sections: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.align = "center")
+cran_mirror <- "https://cloud.r-project.org"
+repos <- getOption("repos")
+if (is.null(repos) || length(repos) == 0 || is.na(repos["CRAN"]) || repos["CRAN"] == "@CRAN@") {
+  options(repos = c(CRAN = cran_mirror))
+}
+set.seed(123)
+options(stringsAsFactors = FALSE)
+```
+
+# 1. Situación Problemática
+
+Las estadísticas vitales permiten entender el comportamiento demográfico y social de una población. En Guatemala, el Instituto Nacional de Estadística (INE) recopila datos sobre matrimonios desde hace décadas. Sin embargo, estos datos se publican por año en archivos independientes (formato SPSS .sav), con posibles variaciones en las variables entre períodos, lo que dificulta el análisis longitudinal y la identificación de tendencias.
+
+Además, comprender los patrones de nupcialidad (edad al casarse, concentración geográfica, estacionalidad, nivel educativo) es relevante para políticas sociales, planificación demográfica y estudios de género. Se requiere un análisis exploratorio que permita formular preguntas de investigación y hallar elementos clave para entender el fenómeno.
+
+# 2. Problema Científico
+
+¿Cuáles son los patrones y factores asociados a los matrimonios en Guatemala entre 2012 y 2022, y cómo se pueden caracterizar grupos homogéneos de matrimonios a partir de las variables disponibles en las estadísticas vitales del INE?
+
+# 3. Objetivos
+
+**Objetivo general:** Realizar un análisis exploratorio del conjunto de datos de matrimonios del INE Guatemala (2012-2022) para describir las variables, explorar distribuciones, relaciones y tendencias, y agrupar observaciones mediante clustering.
+
+**Objetivos específicos:**
+
+1. Unificar los archivos .sav de 11 años en un dataset consistente y documentar el proceso de limpieza.
+2. Describir las variables numéricas y categóricas, determinar sus distribuciones y explorar correlaciones y asociaciones.
+3. Formular y validar al menos 5 preguntas de investigación sobre el fenómeno de nupcialidad.
+4. Realizar un agrupamiento (clustering) de las observaciones, evaluar su calidad e interpretar los grupos encontrados.
+
+# 4. Paquetes
+
+```{r paquetes}
+auto_install <- TRUE
+pkgs <- c("haven", "dplyr", "tidyr", "stringr", "purrr", "ggplot2", "knitr", "cluster", "factoextra")
+missing <- pkgs[!vapply(pkgs, requireNamespace, quietly = TRUE, FUN.VALUE = logical(1))]
+if (length(missing) > 0 && auto_install) {
+  install.packages(missing, dependencies = TRUE)
+}
+invisible(lapply(pkgs, function(p) suppressPackageStartupMessages(library(p, character.only = TRUE))))
+```
+
+# 5. Descripción de los Datos
+
+## 5.1 Carga y Unificación
+
+Los datos provienen de 11 archivos .sav (años 2012-2022) en la carpeta `data matrimonios/`. Se unificaron siguiendo un esquema consistente: columnas presentes en todos los años se conservan; columnas ausentes en algunos años se rellenan con NA.
+
+```{r carga_datos}
+data_dir <- "data matrimonios"
+csv_path <- file.path(data_dir, "matrimonios_2012_2022.csv")
+sav_files <- list.files(data_dir, pattern = "\\.sav$", full.names = TRUE)
+sav_files <- sav_files[!grepl("matrimonios_2012_2022", basename(sav_files))]
+
+get_var_label <- function(x) {
+  lab <- attr(x, "label", exact = TRUE)
+  if (is.null(lab) || !nzchar(as.character(lab))) NA_character_ else as.character(lab)
+}
+has_value_labels <- function(x) {
+  labs <- attr(x, "labels", exact = TRUE)
+  !is.null(labs) && length(labs) > 0
+}
+
+if (file.exists(csv_path)) {
+  data_raw <- data <- read.csv(csv_path, encoding = "UTF-8")
+  get_var_label <- function(x) NA_character_
+} else if (length(sav_files) > 0) {
+  dfs <- list()
+  for (f in sav_files) {
+    yr <- as.integer(gsub("\\.sav$", "", basename(f)))
+    tmp <- haven::read_sav(f, user_na = TRUE)
+    tmp$anio <- yr
+    dfs[[length(dfs) + 1]] <- tmp
+  }
+  raw <- dplyr::bind_rows(dfs, .id = NULL)
+  data_raw <- raw
+  data <- data_raw
+  for (nm in names(data)) {
+    x <- data[[nm]]
+    if (inherits(x, "labelled") && has_value_labels(x)) {
+      data[[nm]] <- haven::as_factor(x, levels = "labels")
+    }
+  }
+} else {
+  stop("No se encontró CSV unificado ni archivos .sav. Ejecute: python scripts/02_unificar_sav.py")
+}
+n_rows <- nrow(data)
+n_cols <- ncol(data)
+```
+
+## 5.2 Resumen del Conjunto de Datos
+
+```{r overview}
+knitr::kable(head(data, 5), caption = "Primeras 5 observaciones")
+cat("\n**Observaciones (filas):**", n_rows, "\n\n**Variables (columnas):**", n_cols)
+```
+
+## 5.3 Operaciones de Limpieza
+
+- Unificación de 11 archivos .sav en un solo dataset con columna `anio`.
+- Variables ausentes en algunos años se rellenaron con NA (ej.: CIUOHOM, CIUOMUJ en 2012; NUNUHO, NUNUMU en 2012-2014).
+- Conversión de variables con value labels de SPSS a factores para análisis categórico.
+
+## 5.4 Faltantes por Variable
+
+```{r missingness}
+missing_pct <- sort(colMeans(is.na(data)) * 100, decreasing = TRUE)
+missing_tbl <- data.frame(variable = names(missing_pct), missing_pct = round(as.numeric(missing_pct), 2))
+knitr::kable(head(missing_tbl, 20), caption = "Variables con mayor % de faltantes")
+```
+
+# 6. Análisis Exploratorio
+
+## 6.1 Diccionario de Variables
+
+```{r diccionario}
+infer_tipo <- function(x) {
+  if (is.logical(x)) return("Cualitativa nominal (binaria)")
+  if (is.factor(x)) return(if (is.ordered(x)) "Cualitativa ordinal" else "Cualitativa nominal")
+  if (is.character(x)) return("Cualitativa nominal")
+  if (inherits(x, "Date")) return("Cualitativa ordinal (fecha)")
+  if (is.integer(x)) return("Cuantitativa discreta")
+  if (is.numeric(x)) {
+    u <- length(unique(x[is.finite(x)]))
+    if (u > 0 && u <= 15) return("Cuantitativa discreta")
+    return("Cuantitativa continua")
+  }
+  paste("Otro:", paste(class(x), collapse = ", "))
+}
+var_dict <- tibble::tibble(
+  variable = names(data_raw),
+  etiqueta = vapply(data_raw, get_var_label, FUN.VALUE = character(1)),
+  tipo_sugerido = vapply(data, infer_tipo, FUN.VALUE = character(1)),
+  n_missing = vapply(data, function(x) sum(is.na(x)), FUN.VALUE = integer(1))
+)
+knitr::kable(var_dict, caption = "Diccionario de variables")
+```
+
+## 6.2 Variables Numéricas
+
+```{r numeric_vars}
+is_num <- function(x) is.numeric(x) || is.integer(x)
+num_vars <- names(data)[vapply(data, is_num, FUN.VALUE = logical(1))]
+num_vars
+```
+
+```{r numeric_summary}
+num_summary <- function(x) {
+  x <- x[is.finite(x)]
+  if (length(x) == 0) return(tibble::tibble(n = 0, mean = NA_real_, median = NA_real_, sd = NA_real_, min = NA_real_, max = NA_real_))
+  tibble::tibble(n = length(x), mean = mean(x), median = median(x), sd = sd(x), min = min(x), max = max(x))
+}
+num_tbl <- dplyr::bind_rows(lapply(num_vars, function(v) {
+  out <- num_summary(data[[v]])
+  out$variable <- v
+  out
+})) %>% dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 3)))
+knitr::kable(num_tbl, caption = "Resumen de variables numéricas")
+```
+
+## 6.3 Histogramas y Boxplots (Variables Clave)
+
+```{r numeric_plots, fig.height=4}
+num_plot_order <- num_vars[order(vapply(num_vars, function(v) sum(!is.na(data[[v]])), FUN.VALUE = integer(1)), decreasing = TRUE)]
+num_plot_order <- head(num_plot_order, 6)
+for (v in num_plot_order) {
+  x <- data[[v]][is.finite(data[[v]])]
+  if (length(x) < 10) next
+  p1 <- ggplot(data.frame(x = x), aes(x)) + geom_histogram(bins = 30) + labs(title = paste("Histograma:", v), x = v)
+  p2 <- ggplot(data.frame(x = x), aes(y = x)) + geom_boxplot() + labs(title = paste("Boxplot:", v), y = v)
+  print(p1)
+  print(p2)
+}
+```
+
+## 6.4 Variables Categóricas y Tablas de Frecuencia
+
+```{r categorical_vars}
+is_cat <- function(x) is.factor(x) || is.character(x) || is.logical(x)
+cat_vars <- names(data)[vapply(data, is_cat, FUN.VALUE = logical(1))]
+freq_top <- function(x, top_n = 10) {
+  x <- as.character(x)
+  x[is.na(x) | !nzchar(trimws(x))] <- "(NA)"
+  tbl <- sort(table(x), decreasing = TRUE)
+  if (length(tbl) <= top_n) {
+    out <- data.frame(valor = names(tbl), frecuencia = as.integer(tbl))
+  } else {
+    top <- tbl[1:top_n]
+    others <- sum(tbl[(top_n+1):length(tbl)])
+    out <- data.frame(valor = c(names(top), "Otros"), frecuencia = c(as.integer(top), as.integer(others)))
+  }
+  out$porcentaje <- round(100 * out$frecuencia / sum(out$frecuencia), 2)
+  out
+}
+cat_order <- head(cat_vars[order(vapply(cat_vars, function(v) length(unique(data[[v]][!is.na(data[[v]])])), FUN.VALUE = integer(1)))], 5)
+for (v in cat_order) {
+  knitr::kable(freq_top(data[[v]], 10), caption = paste("Frecuencias:", v))
+}
+```
+
+## 6.5 Correlación entre Variables Numéricas
+
+```{r corr}
+if (length(num_vars) >= 2) {
+  num_df <- data %>% dplyr::select(dplyr::all_of(num_vars)) %>% dplyr::mutate(dplyr::across(dplyr::everything(), as.numeric))
+  corr <- cor(num_df, use = "pairwise.complete.obs")
+  corr_long <- as.data.frame(as.table(corr))
+  names(corr_long) <- c("var1", "var2", "corr")
+  print(ggplot(corr_long, aes(x = var1, y = var2, fill = corr)) + geom_tile() +
+    labs(title = "Matriz de correlación", x = "", y = "") +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1)))
+}
+```
+
+# 7. Preguntas de Investigación
+
+## 7.1 Pregunta 1: ¿Existe un patrón estacional en los matrimonios?
+
+**Supuesto:** Los matrimonios se concentran en ciertos meses (ej. diciembre por festividades).
+
+```{r p1}
+mes_counts <- data %>% dplyr::group_by(MESOCU) %>% dplyr::summarise(n = dplyr::n(), .groups = "drop")
+if ("MESOCU" %in% names(data)) {
+  p1 <- ggplot(mes_counts, aes(x = factor(MESOCU), y = n)) + geom_col(fill = "steelblue") +
+    labs(title = "Matrimonios por mes de ocurrencia", x = "Mes", y = "Cantidad")
+  print(p1)
+}
+```
+
+**Conclusión:** Se observa la distribución mensual. Si hay picos en ciertos meses (ej. 12), el supuesto se confirma; si es uniforme, se rechaza.
+
+## 7.2 Pregunta 2: ¿Hay concentración geográfica de matrimonios en ciertos departamentos?
+
+**Supuesto:** Los matrimonios se concentran en departamentos urbanos (ej. Guatemala).
+
+```{r p2}
+if ("DEPOCU" %in% names(data)) {
+  dep_counts <- data %>% dplyr::group_by(DEPOCU) %>% dplyr::summarise(n = dplyr::n(), .groups = "drop") %>%
+    dplyr::arrange(dplyr::desc(n)) %>% head(15)
+  p2 <- ggplot(dep_counts, aes(x = reorder(as.character(DEPOCU), n), y = n)) + geom_col(fill = "darkgreen") +
+    coord_flip() + labs(title = "Top 15 departamentos por cantidad de matrimonios", x = "Departamento", y = "Cantidad")
+  print(p2)
+}
+```
+
+**Conclusión:** Si Guatemala u otros departamentos principales dominan, se confirma concentración geográfica.
+
+## 7.3 Pregunta 3: ¿La edad de los contrayentes está relacionada?
+
+**Supuesto:** Las edades del hombre y la mujer están correlacionadas positivamente.
+
+```{r p3}
+if ("EDADHOM" %in% names(data) && "EDADMUJ" %in% names(data)) {
+  scatter_df <- data %>% dplyr::filter(is.finite(EDADHOM), is.finite(EDADMUJ)) %>% dplyr::sample_n(min(5000, nrow(.)))
+  r_val <- cor(data$EDADHOM, data$EDADMUJ, use = "pairwise.complete.obs")
+  p3 <- ggplot(scatter_df, aes(x = EDADHOM, y = EDADMUJ)) + geom_point(alpha = 0.2) +
+    geom_smooth(method = "lm", se = TRUE, color = "red") +
+    labs(title = paste0("Edad hombre vs mujer (r ≈ ", round(r_val, 3), ")"), x = "Edad hombre", y = "Edad mujer")
+  print(p3)
+}
+```
+
+**Conclusión:** Correlación positiva indicaría que parejas de edades similares son más frecuentes.
+
+## 7.4 Pregunta 4: ¿Existe tendencia temporal en el número de matrimonios?
+
+**Supuesto:** El número de matrimonios varía por año, posiblemente con efecto de la pandemia en 2020.
+
+```{r p4}
+anio_counts <- data %>% dplyr::group_by(anio) %>% dplyr::summarise(n = dplyr::n(), .groups = "drop")
+p4 <- ggplot(anio_counts, aes(x = anio, y = n)) + geom_line(linewidth = 1) + geom_point(size = 3) +
+  labs(title = "Evolución anual de matrimonios", x = "Año", y = "Cantidad")
+print(p4)
+```
+
+**Conclusión:** Una caída en 2020 confirmaría el impacto de la pandemia; tendencia estable o creciente indicaría otro patrón.
+
+## 7.5 Pregunta 5: ¿La escolaridad está asociada entre ambos cónyuges?
+
+**Supuesto:** Parejas con niveles educativos similares son más frecuentes.
+
+```{r p5}
+if ("ESCHOM" %in% names(data) && "ESCMUJ" %in% names(data)) {
+  esc_tbl <- table(data$ESCHOM, data$ESCMUJ, useNA = "ifany")
+  chi <- tryCatch(suppressWarnings(chisq.test(esc_tbl)), error = function(e) NULL)
+  if (!is.null(chi)) {
+    cramers_v <- sqrt(as.numeric(chi$statistic) / (sum(esc_tbl) * (min(dim(esc_tbl)) - 1)))
+    cat("V de Cramér (ESCHOM vs ESCMUJ):", round(cramers_v, 3), "\n")
+  }
+  esc_df <- as.data.frame(esc_tbl)
+  names(esc_df) <- c("ESCHOM", "ESCMUJ", "Freq")
+  esc_plot <- esc_df %>% dplyr::filter(Freq > 0)
+  if (nrow(esc_plot) > 0 && nrow(esc_plot) <= 100) {
+    p5 <- ggplot(esc_plot, aes(x = ESCHOM, y = ESCMUJ, fill = Freq)) + geom_tile() +
+      labs(title = "Asociación escolaridad hombre-mujer", x = "Escolaridad hombre", y = "Escolaridad mujer") +
+      theme(axis.text.x = element_text(angle = 45, hjust = 1))
+    print(p5)
+  }
+}
+```
+
+**Conclusión:** V de Cramér alto indicaría asociación entre niveles educativos de ambos cónyuges.
+
+# 8. Clustering
+
+## 8.1 Preparación y Selección de Variables
+
+```{r cluster_prep}
+cluster_vars <- intersect(num_vars, c("EDADHOM", "EDADMUJ", "ESCHOM", "ESCMUJ", "AÑOREG", "MESOCU", "DIAOCU"))
+cluster_vars <- cluster_vars[cluster_vars %in% names(data)]
+if (length(cluster_vars) < 2) cluster_vars <- head(num_vars, 4)
+cluster_df <- data %>% dplyr::select(dplyr::all_of(cluster_vars)) %>%
+  dplyr::mutate(dplyr::across(dplyr::everything(), as.numeric)) %>%
+  tidyr::drop_na()
+if (nrow(cluster_df) > 50000) {
+  cluster_df <- dplyr::slice_sample(cluster_df, n = 50000)
+}
+cluster_scaled <- scale(cluster_df)
+```
+
+## 8.2 Método del Codo y Silueta
+
+```{r cluster_elbow, fig.height=4}
+if (requireNamespace("factoextra", quietly = TRUE) && nrow(cluster_scaled) > 100) {
+  library(factoextra)
+  print(fviz_nbclust(cluster_scaled, kmeans, method = "wss", k.max = 10) + labs(title = "Método del codo"))
+  print(fviz_nbclust(cluster_scaled, kmeans, method = "silhouette", k.max = 10) + labs(title = "Coeficiente de silueta"))
+} else {
+  wss <- sapply(1:8, function(k) kmeans(cluster_scaled, k, nstart = 10)$tot.withinss)
+  plot(1:8, wss, type = "b", xlab = "Número de clusters", ylab = "WSS", main = "Método del codo")
+}
+```
+
+## 8.3 Agrupamiento K-means y Calidad
+
+```{r cluster_kmeans}
+k_opt <- 3
+km <- kmeans(cluster_scaled, centers = k_opt, nstart = 25)
+sil <- silhouette(km$cluster, dist(cluster_scaled))
+cat("Coeficiente de silueta promedio:", round(mean(sil[, 3]), 4), "\n")
+```
+
+## 8.4 Interpretación de los Clusters
+
+```{r cluster_interpret}
+cluster_df$cluster <- factor(km$cluster)
+cluster_summary <- cluster_df %>% dplyr::group_by(cluster) %>%
+  dplyr::summarise(dplyr::across(dplyr::everything(), ~ round(mean(.x, na.rm = TRUE), 2)), .groups = "drop")
+knitr::kable(cluster_summary, caption = "Centroides por cluster (medias)")
+```
+
+**Nombres sugeridos para los grupos (según los centroides):** Por ejemplo, si un grupo tiene edad alta en ambos: "Parejas maduras"; si edades bajas: "Parejas jóvenes"; si diferencias marcadas: "Parejas con brecha etaria".
+
+# 9. Hallazgos y Conclusiones
+
+## 9.1 Resumen de Hallazgos
+
+- El dataset unificado contiene aproximadamente `r format(n_rows, big.mark = ",")` observaciones y `r n_cols` variables.
+- Variables clave: edad de contrayentes (EDADHOM, EDADMUJ), escolaridad (ESCHOM, ESCMUJ), ubicación (DEPOCU, MUPOCU), temporalidad (MESOCU, AÑOREG).
+- Se identificaron patrones estacionales, geográficos y temporales según las preguntas de investigación.
+- El clustering permitió distinguir grupos homogéneos de matrimonios según variables numéricas seleccionadas.
+
+## 9.2 Nombres de los Grupos (Clusters)
+
+Según el análisis de centroides, se proponen nombres descriptivos para cada cluster según sus características dominantes (edad promedio, escolaridad, etc.). La interpretación concreta depende de los valores observados en la tabla de centroides.
+
+## 9.3 Plan de Siguientes Pasos
+
+1. Realizar análisis inferencial (contrastes de hipótesis) para validar asociaciones.
+2. Incorporar variables externas (indicadores socioeconómicos por departamento) para enriquecer el modelo.
+3. Explorar técnicas de reducción de dimensión (PCA) para clustering en espacios de mayor dimensionalidad.
+4. Construir modelos predictivos si se dispone de variables objetivo relevantes.

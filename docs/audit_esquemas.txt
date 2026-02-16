@@ -1,0 +1,47 @@
+AUDITORÍA DE ESQUEMAS - Matrimonios INE (2012-2022)
+Fecha: 2026-02-15 22:41:11.458771
+
+Resumen por año:
+  {'anio': 2012, 'n_rows': 84253, 'n_cols': 20, 'columns': ['DEPREG', 'MUPREG', 'MESREG', 'AÑOREG', 'CLAUNI', 'EDADHOM', 'EDADMUJ', 'GETHOM', 'GETMUJ', 'NACHOM', 'NACMUJ', 'ESCHOM', 'ESCMUJ', 'OCUHOM', 'OCUMUJ', 'DEPOCU', 'MUPOCU', 'DIAOCU', 'MESOCU', 'AREAG'], 'dtypes': {'DEPREG': 'float64', 'MUPREG': 'object', 'MESREG': 'float64', 'AÑOREG': 'float64', 'CLAUNI': 'float64', 'EDADHOM': 'float64', 'EDADMUJ': 'float64', 'GETHOM': 'float64', 'GETMUJ': 'float64', 'NACHOM': 'float64', 'NACMUJ': 'float64', 'ESCHOM': 'float64', 'ESCMUJ': 'float64', 'OCUHOM': 'object', 'OCUMUJ': 'object', 'DEPOCU': 'float64', 'MUPOCU': 'object', 'DIAOCU': 'float64', 'MESOCU': 'float64', 'AREAG': 'float64'}}
+  {'anio': 2013, 'n_rows': 80750, 'n_cols': 20, 'columns': ['DEPREG', 'MUPREG', 'MESREG', 'AÑOREG', 'CLAUNI', 'EDADHOM', 'EDADMUJ', 'PUEHOM', 'PUEMUJ', 'NACHOM', 'NACMUJ', 'ESCHOM', 'ESCMUJ', 'CIUOHOM', 'CIUOMUJ', 'DEPOCU', 'MUPOCU', 'DIAOCU', 'MESOCU', 'AREAGOCU'], 'dtypes': {'DEPREG': 'float64', 'MUPREG': 'object', 'MESREG': 'float64', 'AÑOREG': 'float64', 'CLAUNI': 'float64', 'EDADHOM': 'float64', 'EDADMUJ': 'float64', 'PUEHOM': 'float64', 'PUEMUJ': 'float64', 'NACHOM': 'float64', 'NACMUJ': 'float64', 'ESCHOM': 'float64', 'ESCMUJ': 'float64', 'CIUOHOM': 'object', 'CIUOMUJ': 'object', 'DEPOCU': 'float64', 'MUPOCU': 'object', 'DIAOCU': 'float64', 'MESOCU': 'float64', 'AREAGOCU': 'float64'}}
+  {'anio': 2014, 'n_rows': 79496, 'n_cols': 20, 'columns': ['DEPREG', 'MUPREG', 'MESREG', 'AÑOREG', 'CLAUNI', 'EDADHOM', 'EDADMUJ', 'PUEHOM', 'PUEMUJ', 'NACHOM', 'NACMUJ', 'ESCHOM', 'ESCMUJ', 'CIUOHOM', 'CIUOMUJ', 'DEPOCU', 'MUPOCU', 'DIAOCU', 'MESOCU', 'AREAGOCU'], 'dtypes': {'DEPREG': 'float64', 'MUPREG': 'object', 'MESREG': 'float64', 'AÑOREG': 'float64', 'CLAUNI': 'float64', 'EDADHOM': 'float64', 'EDADMUJ': 'float64', 'PUEHOM': 'float64', 'PUEMUJ': 'float64', 'NACHOM': 'float64', 'NACMUJ': 'float64', 'ESCHOM': 'float64', 'ESCMUJ': 'float64', 'CIUOHOM': 'object', 'CIUOMUJ': 'object', 'DEPOCU': 'float64', 'MUPOCU': 'object', 'DIAOCU': 'float64', 'MESOCU': 'float64', 'AREAGOCU': 'float64'}}
+  {'anio': 2015, 'n_rows': 79177, 'n_cols': 23, 'columns': ['DEPREG', 'MUPREG', 'MESREG', 'AÑOREG', 'AÑOOCU', 'CLAUNI', 'NUNUHO', 'NUNUMU', 'EDADHOM', 'EDADMUJ', 'PUEHOM', 'PUEMUJ', 'NACHOM', 'NACMUJ', 'ESCHOM', 'ESCMUJ', 'CIUOHOM', 'CIUOMUJ', 'DEPOCU', 'MUPOCU', 'DIAOCU', 'MESOCU', 'AREAGOCU'], 'dtypes': {'DEPREG': 'float64', 'MUPREG': 'object', 'MESREG': 'float64', 'AÑOREG': 'float64', 'AÑOOCU': 'float64', 'CLAUNI': 'float64', 'NUNUHO': 'float64', 'NUNUMU': 'float64', 'EDADHOM': 'float64', 'EDADMUJ': 'float64', 'PUEHOM': 'float64', 'PUEMUJ': 'float64', 'NACHOM': 'float64', 'NACMUJ': 'float64', 'ESCHOM': 'float64', 'ESCMUJ': 'float64', 'CIUOHOM': 'float64', 'CIUOMUJ': 'float64', 'DEPOCU': 'float64', 'MUPOCU': 'object', 'DIAOCU': 'float64', 'MESOCU': 'float64', 'AREAGOCU': 'float64'}}
+  {'anio': 2016, 'n_rows': 69613, 'n_cols': 23, 'columns': ['DEPREG', 'MUPREG', 'MESREG', 'AÑOREG', 'AÑOOCU', 'CLAUNI', 'NUNUHO', 'NUNUMU', 'EDADHOM', 'EDADMUJ', 'PUEHOM', 'PUEMUJ', 'NACHOM', 'NACMUJ', 'ESCHOM', 'ESCMUJ', 'CIUOHOM', 'CIUOMUJ', 'DEPOCU', 'MUPOCU', 'DIAOCU', 'MESOCU', 'AREAGOCU'], 'dtypes': {'DEPREG': 'float64', 'MUPREG': 'object', 'MESREG': 'float64', 'AÑOREG': 'float64', 'AÑOOCU': 'float64', 'CLAUNI': 'float64', 'NUNUHO': 'float64', 'NUNUMU': 'float64', 'EDADHOM': 'float64', 'EDADMUJ': 'float64', 'PUEHOM': 'float64', 'PUEMUJ': 'float64', 'NACHOM': 'float64', 'NACMUJ': 'float64', 'ESCHOM': 'float64', 'ESCMUJ': 'float64', 'CIUOHOM': 'float64', 'CIUOMUJ': 'float64', 'DEPOCU': 'float64', 'MUPOCU': 'object', 'DIAOCU': 'float64', 'MESOCU': 'float64', 'AREAGOCU': 'float64'}}
+  {'anio': 2017, 'n_rows': 71597, 'n_cols': 23, 'columns': ['DEPREG', 'MUPREG', 'MESREG', 'AÑOREG', 'AÑOOCU', 'CLAUNI', 'NUNUHO', 'NUNUMU', 'EDADHOM', 'EDADMUJ', 'PUEHOM', 'PUEMUJ', 'NACHOM', 'NACMUJ', 'ESCHOM', 'ESCMUJ', 'CIUOHOM', 'CIUOMUJ', 'DEPOCU', 'MUPOCU', 'DIAOCU', 'MESOCU', 'AREAGOCU'], 'dtypes': {'DEPREG': 'float64', 'MUPREG': 'object', 'MESREG': 'float64', 'AÑOREG': 'float64', 'AÑOOCU': 'float64', 'CLAUNI': 'float64', 'NUNUHO': 'float64', 'NUNUMU': 'float64', 'EDADHOM': 'float64', 'EDADMUJ': 'float64', 'PUEHOM': 'float64', 'PUEMUJ': 'float64', 'NACHOM': 'float64', 'NACMUJ': 'float64', 'ESCHOM': 'float64', 'ESCMUJ': 'float64', 'CIUOHOM': 'float64', 'CIUOMUJ': 'float64', 'DEPOCU': 'float64', 'MUPOCU': 'object', 'DIAOCU': 'float64', 'MESOCU': 'float64', 'AREAGOCU': 'float64'}}
+  {'anio': 2018, 'n_rows': 74777, 'n_cols': 22, 'columns': ['DEPREG', 'MUPREG', 'MESREG', 'AÑOREG', 'AÑOOCU', 'CLAUNI', 'NUNUHO', 'NUNUMU', 'EDADHOM', 'EDADMUJ', 'PUEHOM', 'PUEMUJ', 'NACHOM', 'NACMUJ', 'ESCHOM', 'ESCMUJ', 'CIUOHOM', 'CIUOMUJ', 'DEPOCU', 'MUPOCU', 'DIAOCU', 'MESOCU'], 'dtypes': {'DEPREG': 'float64', 'MUPREG': 'object', 'MESREG': 'float64', 'AÑOREG': 'float64', 'AÑOOCU': 'float64', 'CLAUNI': 'float64', 'NUNUHO': 'float64', 'NUNUMU': 'float64', 'EDADHOM': 'float64', 'EDADMUJ': 'float64', 'PUEHOM': 'float64', 'PUEMUJ': 'float64', 'NACHOM': 'float64', 'NACMUJ': 'float64', 'ESCHOM': 'float64', 'ESCMUJ': 'float64', 'CIUOHOM': 'float64', 'CIUOMUJ': 'float64', 'DEPOCU': 'float64', 'MUPOCU': 'object', 'DIAOCU': 'float64', 'MESOCU': 'float64'}}
+  {'anio': 2019, 'n_rows': 76928, 'n_cols': 22, 'columns': ['DEPREG', 'MUPREG', 'MESREG', 'AÑOREG', 'AÑOOCU', 'CLAUNI', 'NUNUHO', 'NUNUMU', 'EDADHOM', 'EDADMUJ', 'PUEHOM', 'PUEMUJ', 'NACHOM', 'NACMUJ', 'ESCHOM', 'ESCMUJ', 'CIUOHOM', 'CIUOMUJ', 'DEPOCU', 'MUPOCU', 'DIAOCU', 'MESOCU'], 'dtypes': {'DEPREG': 'float64', 'MUPREG': 'object', 'MESREG': 'float64', 'AÑOREG': 'float64', 'AÑOOCU': 'float64', 'CLAUNI': 'float64', 'NUNUHO': 'float64', 'NUNUMU': 'float64', 'EDADHOM': 'float64', 'EDADMUJ': 'float64', 'PUEHOM': 'float64', 'PUEMUJ': 'float64', 'NACHOM': 'float64', 'NACMUJ': 'float64', 'ESCHOM': 'float64', 'ESCMUJ': 'float64', 'CIUOHOM': 'float64', 'CIUOMUJ': 'float64', 'DEPOCU': 'float64', 'MUPOCU': 'object', 'DIAOCU': 'float64', 'MESOCU': 'float64'}}
+  {'anio': 2020, 'n_rows': 57387, 'n_cols': 22, 'columns': ['DEPREG', 'MUPREG', 'MESREG', 'AÑOREG', 'AÑOOCU', 'CLAUNI', 'NUNUHO', 'NUNUMU', 'EDADHOM', 'EDADMUJ', 'PUEHOM', 'PUEMUJ', 'NACHOM', 'NACMUJ', 'ESCHOM', 'ESCMUJ', 'CIUOHOM', 'CIUOMUJ', 'DEPOCU', 'MUPOCU', 'DIAOCU', 'MESOCU'], 'dtypes': {'DEPREG': 'float64', 'MUPREG': 'object', 'MESREG': 'float64', 'AÑOREG': 'float64', 'AÑOOCU': 'float64', 'CLAUNI': 'float64', 'NUNUHO': 'float64', 'NUNUMU': 'float64', 'EDADHOM': 'float64', 'EDADMUJ': 'float64', 'PUEHOM': 'float64', 'PUEMUJ': 'float64', 'NACHOM': 'float64', 'NACMUJ': 'float64', 'ESCHOM': 'float64', 'ESCMUJ': 'float64', 'CIUOHOM': 'float64', 'CIUOMUJ': 'float64', 'DEPOCU': 'float64', 'MUPOCU': 'object', 'DIAOCU': 'float64', 'MESOCU': 'float64'}}
+  {'anio': 2021, 'n_rows': 87480, 'n_cols': 22, 'columns': ['DEPREG', 'MUPREG', 'MESREG', 'AÑOREG', 'AÑOOCU', 'CLAUNI', 'NUNUHO', 'NUNUMU', 'EDADHOM', 'EDADMUJ', 'PUEHOM', 'PUEMUJ', 'NACHOM', 'NACMUJ', 'ESCHOM', 'ESCMUJ', 'CIUOHOM', 'CIUOMUJ', 'DEPOCU', 'MUPOCU', 'DIAOCU', 'MESOCU'], 'dtypes': {'DEPREG': 'float64', 'MUPREG': 'object', 'MESREG': 'float64', 'AÑOREG': 'float64', 'AÑOOCU': 'float64', 'CLAUNI': 'float64', 'NUNUHO': 'float64', 'NUNUMU': 'float64', 'EDADHOM': 'float64', 'EDADMUJ': 'float64', 'PUEHOM': 'float64', 'PUEMUJ': 'float64', 'NACHOM': 'float64', 'NACMUJ': 'float64', 'ESCHOM': 'float64', 'ESCMUJ': 'float64', 'CIUOHOM': 'object', 'CIUOMUJ': 'object', 'DEPOCU': 'float64', 'MUPOCU': 'object', 'DIAOCU': 'float64', 'MESOCU': 'float64'}}
+  {'anio': 2022, 'n_rows': 80875, 'n_cols': 22, 'columns': ['DEPREG', 'MUPREG', 'MESREG', 'AÑOREG', 'AÑOOCU', 'CLAUNI', 'NUNUHO', 'NUNUMU', 'EDADHOM', 'EDADMUJ', 'PUEHOM', 'PUEMUJ', 'NACHOM', 'NACMUJ', 'ESCHOM', 'ESCMUJ', 'CIUOHOM', 'CIUOMUJ', 'DEPOCU', 'MUPOCU', 'DIAOCU', 'MESOCU'], 'dtypes': {'DEPREG': 'float64', 'MUPREG': 'object', 'MESREG': 'float64', 'AÑOREG': 'float64', 'AÑOOCU': 'float64', 'CLAUNI': 'float64', 'NUNUHO': 'float64', 'NUNUMU': 'float64', 'EDADHOM': 'float64', 'EDADMUJ': 'float64', 'PUEHOM': 'float64', 'PUEMUJ': 'float64', 'NACHOM': 'float64', 'NACMUJ': 'float64', 'ESCHOM': 'float64', 'ESCMUJ': 'float64', 'CIUOHOM': 'object', 'CIUOMUJ': 'object', 'DEPOCU': 'float64', 'MUPOCU': 'object', 'DIAOCU': 'float64', 'MESOCU': 'float64'}}
+
+Columnas comunes: 15
+AÑOREG
+CLAUNI
+DEPOCU
+DEPREG
+DIAOCU
+EDADHOM
+EDADMUJ
+ESCHOM
+ESCMUJ
+MESOCU
+MESREG
+MUPOCU
+MUPREG
+NACHOM
+NACMUJ
+
+Columnas con presencia incompleta:
+  AREAG: [2012]
+  AREAGOCU: [2013, 2014, 2015, 2016, 2017]
+  AÑOOCU: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022]
+  CIUOHOM: [2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022]
+  CIUOMUJ: [2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022]
+  GETHOM: [2012]
+  GETMUJ: [2012]
+  NUNUHO: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022]
+  NUNUMU: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022]
+  OCUHOM: [2012]
+  OCUMUJ: [2012]
+  PUEHOM: [2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022]
+  PUEMUJ: [2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022]
