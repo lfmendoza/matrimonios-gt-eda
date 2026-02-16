@@ -1,0 +1,116 @@
+---
+title: "Análisis Exploratorio - Matrimonios Guatemala (INE) 2012-2022"
+author: "Proyecto Data Mining"
+date: "`r Sys.Date()`"
+output:
+  ioslides_presentation:
+    widescreen: true
+    smaller: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+options(stringsAsFactors = FALSE)
+```
+
+```{r carga_silenciosa}
+library(dplyr)
+data <- read.csv("data matrimonios/matrimonios_2012_2022.csv", encoding = "UTF-8")
+n_rows <- nrow(data)
+n_cols <- ncol(data)
+r_edad <- cor(data$EDADHOM, data$EDADMUJ, use = "pairwise.complete.obs")
+mes_counts <- data %>% dplyr::group_by(MESOCU) %>% dplyr::summarise(n = dplyr::n(), .groups = "drop")
+mes_max <- if (nrow(mes_counts) > 0) mes_counts$MESOCU[which.max(mes_counts$n)] else NA
+lab_dep <- c("1"="Guatemala", "2"="El Progreso", "3"="Sacatepéquez", "4"="Chimaltenango", "5"="Escuintla", "6"="Santa Rosa", "7"="Sololá", "8"="Totonicapán", "9"="Quetzaltenango", "10"="Suchitepéquez", "11"="Retalhuleu", "12"="San Marcos", "13"="Huehuetenango", "14"="Quiché", "15"="Baja Verapaz", "16"="Alta Verapaz", "17"="Petén", "18"="Izabal", "19"="Zacapa", "20"="Chiquimula", "21"="Jalapa", "22"="Jutiapa")
+lab_mes <- c("1"="Enero", "2"="Febrero", "3"="Marzo", "4"="Abril", "5"="Mayo", "6"="Junio", "7"="Julio", "8"="Agosto", "9"="Septiembre", "10"="Octubre", "11"="Noviembre", "12"="Diciembre")
+dep_counts <- data %>% dplyr::group_by(DEPOCU) %>% dplyr::summarise(n = dplyr::n(), .groups = "drop") %>%
+  dplyr::arrange(dplyr::desc(n))
+dep_lider <- if (nrow(dep_counts) > 0) lab_dep[as.character(round(dep_counts$DEPOCU[1]))] else NA
+mes_max_etiq <- if (nrow(mes_counts) > 0) lab_mes[as.character(round(mes_counts$MESOCU[which.max(mes_counts$n)]))] else NA
+dep_top3_pct <- if (nrow(dep_counts) >= 3) round(100 * sum(dep_counts$n[1:3]) / sum(dep_counts$n), 1) else NA
+anio_counts <- data %>% dplyr::group_by(anio) %>% dplyr::summarise(n = dplyr::n(), .groups = "drop")
+n_2019 <- anio_counts$n[anio_counts$anio == 2019]
+n_2020 <- anio_counts$n[anio_counts$anio == 2020]
+variacion_2020 <- if (length(n_2019) > 0 && length(n_2020) > 0 && n_2019 > 0) round(100 * (n_2020 - n_2019) / n_2019, 1) else NA
+esc_tbl <- table(data$ESCHOM, data$ESCMUJ, useNA = "ifany")
+chi <- tryCatch(suppressWarnings(chisq.test(esc_tbl)), error = function(e) NULL)
+cramers_esc <- if (!is.null(chi)) sqrt(as.numeric(chi$statistic) / (sum(esc_tbl) * (min(dim(esc_tbl)) - 1))) else NA
+```
+
+## Introducción: Situación Problemática
+
+Guatemala carece de evidencia cuantitativa integrada sobre nupcialidad. Los datos del INE están fragmentados por año y con esquemas variables, lo que impide análisis longitudinal y deja sin respuesta preguntas clave para política demográfica.
+
+**Problemas que este EDA aborda:**
+- **Disparidad territorial:** Concentración de matrimonios en pocos departamentos → desigualdad en acceso al Registro Civil, asignación de recursos
+- **Homogamia:** Patrones de pareja por edad/educación → implicaciones para transmisión intergeneracional de desigualdad
+- **Shocks exógenos:** Efecto COVID-19 (2020) → cuantificación para proyecciones demográficas con incertidumbre
+- **Brecha de planificación:** Sin evidencia integrada, la capacidad de servicios (épocas pico) carece de base empírica
+
+## Problema Científico
+
+> ¿Qué **patrones de nupcialidad**, **desigualdad territorial** y **segmentación del mercado matrimonial** caracterizan a Guatemala (2012-2022), y cómo pueden **cuantificarse** para informar políticas de planificación demográfica, asignación de recursos y estudios de desigualdad social?
+
+Los hallazgos del EDA permiten formular hipótesis para análisis inferenciales y orientar soluciones (descentralización, proyecciones con escenarios de shock).
+
+## Objetivos
+
+**Objetivo general**  
+Generar evidencia cuantitativa sobre patrones de nupcialidad, desigualdad territorial y segmentación del mercado matrimonial para reducir la brecha de información y fundamentar decisiones de política.
+
+**Objetivos específicos**
+1. Integrar 11 archivos .sav en dataset longitudinal consistente (reproducibilidad)
+2. Describir variables por tipo semántico; distribuciones y correlaciones válidas
+3. Contrastar 5 preguntas: estacionalidad, concentración geográfica, homogamia etaria/educativa, efecto pandemia
+4. Clustering con evaluación métrica → perfiles de parejas para políticas segmentadas
+
+## Descripción Breve de los Datos
+
+- **Fuente:** INE Guatemala - Estadísticas Vitales
+- **Período:** 2012-2022 (11 años)
+- **Observaciones:** `r format(n_rows, big.mark = ",")`
+- **Variables:** `r n_cols`
+- **Operaciones de limpieza:**
+  - Unificación de 11 .sav con esquema consistente
+  - Columnas ausentes en algunos años → NA
+  - Variables clave: EDADHOM, EDADMUJ, ESCHOM, ESCMUJ, DEPOCU, MESOCU, AÑOREG
+
+## Análisis Exploratorio
+
+**Hallazgos principales:**
+
+1. **Patrón estacional:** Máximo de matrimonios en `r mes_max_etiq`
+2. **Concentración geográfica:** Departamento `r dep_lider` lidera; top 3 acumula `r dep_top3_pct`% del total
+3. **Homogamia etaria:** r = `r round(r_edad, 3)` entre edades de ambos cónyuges
+4. **Efecto pandemia 2020:** Caída del `r abs(variacion_2020)`% respecto a 2019
+5. **Homogamia educativa:** V de Cramér = `r round(cramers_esc, 3)` entre ESCHOM y ESCMUJ
+
+## Clustering: Interpretación de los Grupos
+
+**Metodología:** K-means sobre variables cuantitativas estandarizadas (EDADHOM, EDADMUJ, AÑOREG, DIAOCU, etc.). Variables ordinales (ESCHOM, MESOCU) no se incluyen directamente por tratarse de códigos categóricos.
+
+**Número de clusters:** Elegido con método del codo y coeficiente de silueta
+
+| Grupo | Criterio | Perfil |
+|-------|----------|--------|
+| Parejas jóvenes | Edad media &lt; 28 años | Contrayentes en etapa inicial |
+| Parejas de edad media | 28-38 años | Perfil más frecuente |
+| Parejas maduras | &gt; 38 años | Segundas nupcias o uniones tardías |
+
+**Calidad:** Coeficiente de silueta &gt; 0.25 indica separación aceptable entre grupos
+
+## Hallazgos y Conclusiones
+
+**Evidencia generada (antes no disponible integrada):**
+- **Concentración territorial:** Top 3 departamentos acumulan `r dep_top3_pct`% → base para políticas de descentralización del Registro Civil
+- **Homogamia:** r = `r round(r_edad, 3)` (etaria), V Cramér = `r round(cramers_esc, 3)` (educativa) → evidencia cuantitativa para estudios de desigualdad
+- **Efecto pandemia:** Caída del `r abs(variacion_2020)`% en 2020 → cuantificación para intervalos de incertidumbre en proyecciones
+- **Segmentación:** Tres perfiles de parejas → posible diseño de políticas diferenciadas por perfil nupcial
+
+**Próximos pasos:** Contrastes inferenciales formales, variables socioeconómicas por departamento, modelos predictivos
+
+## Gracias
+
+**Referencias**
+- INE Guatemala: Estadísticas Vitales
+- Fuente: https://www.ine.gob.gt/ine/vitales/

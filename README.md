@@ -2,11 +2,20 @@
 
 Análisis exploratorio de datos de matrimonios del Instituto Nacional de Estadística (INE) de Guatemala (2012-2022).
 
+## Presentación
+
+Para generar diapositivas HTML desde R:
+
+```r
+rmarkdown::render("Presentacion_Matrimonios.Rmd")
+```
+
+También existe `contenido_presentacion.md` con el texto organizado por slide para copiar en PowerPoint, Google Slides o Canva.
+
 ## Estructura del Proyecto
 
 ```
 Proyecto 1/
-├── data matrimonios/
 │   ├── 2012.sav ... 2022.sav    # Archivos originales INE
 │   └── matrimonios_2012_2022.csv  # Dataset unificado (generado)
 ├── scripts/
@@ -18,6 +27,8 @@ Proyecto 1/
 │   ├── audit_esquemas.txt
 │   └── data_dictionary.md
 ├── Informe_Final_Matrimonios.Rmd     # Reporte principal (PDF)
+├── Presentacion_Matrimonios.Rmd      # Diapositivas (HTML ioslides)
+├── contenido_presentacion.md         # Texto para copiar a PowerPoint/Google Slides
 ├── EDA_Matrimonios_Guatemala_INE.Rmd # EDA base de referencia
 └── README.md
 ```
@@ -58,15 +69,23 @@ python scripts/02_unificar_sav.py
 
 Genera `data matrimonios/matrimonios_2012_2022.csv`.
 
-### 3. Generar reporte PDF
+### 3. Generar reporte
 
-En R:
+**Por defecto se genera HTML** (no requiere LaTeX):
 
 ```r
 rmarkdown::render("Informe_Final_Matrimonios.Rmd")
 ```
 
 O en RStudio: abrir el archivo y hacer clic en "Knit" (Ctrl+Shift+K).
+
+**Para generar PDF** (requiere LaTeX):
+
+```r
+rmarkdown::render("Informe_Final_Matrimonios.Rmd", output_format = "pdf_document")
+```
+
+Si no tiene LaTeX: `tinytex::install_tinytex()` en R.
 
 El informe puede cargar los datos de dos formas:
 

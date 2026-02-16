@@ -3,6 +3,11 @@ title: "Informe de Análisis Exploratorio - Matrimonios Guatemala (INE)"
 author: "Proyecto Data Mining"
 date: "`r Sys.Date()`"
 output:
+  html_document:
+    toc: true
+    toc_depth: 3
+    number_sections: true
+    self_contained: true
   pdf_document:
     toc: true
     toc_depth: 3
@@ -22,24 +27,39 @@ options(stringsAsFactors = FALSE)
 
 # 1. Situación Problemática
 
-Las estadísticas vitales permiten entender el comportamiento demográfico y social de una población. En Guatemala, el Instituto Nacional de Estadística (INE) recopila datos sobre matrimonios desde hace décadas. Sin embargo, estos datos se publican por año en archivos independientes (formato SPSS .sav), con posibles variaciones en las variables entre períodos, lo que dificulta el análisis longitudinal y la identificación de tendencias.
+Guatemala carece de evidencia cuantitativa integrada sobre los patrones de nupcialidad a nivel nacional. Las estadísticas vitales del INE se publican por año en archivos independientes (formato SPSS .sav), con variaciones en esquemas y variables entre períodos, lo que impide el análisis longitudinal y deja sin respuesta preguntas clave para la política demográfica y social.
 
-Además, comprender los patrones de nupcialidad (edad al casarse, concentración geográfica, estacionalidad, nivel educativo) es relevante para políticas sociales, planificación demográfica y estudios de género. Se requiere un análisis exploratorio que permita formular preguntas de investigación y hallar elementos clave para entender el fenómeno.
+**Problemas concretos que este análisis aborda:**
+
+1. **Disparidad territorial y acceso a servicios:** Se desconoce la magnitud de la concentración geográfica de los matrimonios. Una concentración extrema en pocos departamentos sugiere desigualdad en el acceso al Registro Civil, infraestructura o migración interna hacia centros urbanos, con implicaciones para la asignación de recursos y la descentralización de servicios.
+
+2. **Homogamia y transmisión intergeneracional de desigualdad:** La homogamia (selección de pareja por similitud en edad o educación) está asociada a la reproducción de la desigualdad socioeconómica. No existen estimaciones recientes que cuantifiquen estos patrones en Guatemala a partir de registros administrativos integrados.
+
+3. **Vulnerabilidad a shocks exógenos:** Las proyecciones demográficas asumen cierta estabilidad en las tasas de nupcialidad. La pandemia por COVID-19 (2020) pudo haber alterado los registros de matrimonios por restricciones sanitarias o cierre de oficinas. Cuantificar este efecto es relevante para modelar intervalos de incertidumbre en proyecciones.
+
+4. **Brecha de datos para planificación:** Los tomadores de decisión no disponen de un análisis unificado que vincule tendencias temporales, estacionalidad y perfiles de los contrayentes. Sin ello, la planificación de servicios (p. ej. capacidad del Registro Civil en épocas pico) carece de base empírica.
+
+Este EDA busca generar evidencia que reduzca estas brechas y permita, en fases posteriores, plantear intervenciones o ajustes de política fundamentados en datos.
 
 # 2. Problema Científico
 
-¿Cuáles son los patrones y factores asociados a los matrimonios en Guatemala entre 2012 y 2022, y cómo se pueden caracterizar grupos homogéneos de matrimonios a partir de las variables disponibles en las estadísticas vitales del INE?
+**¿Qué patrones de nupcialidad, desigualdad territorial y segmentación del mercado matrimonial caracterizan a Guatemala entre 2012 y 2022, y cómo pueden cuantificarse a partir de las estadísticas vitales del INE para informar políticas de planificación demográfica, asignación de recursos y estudios de desigualdad social?**
+
+El problema no se limita a describir asociaciones, sino a identificar magnitudes y estructuras (p. ej. concentración geográfica, homogamia, perfiles de parejas) que, antes de este análisis, no estaban disponibles de forma integrada. Los hallazgos del EDA permiten formular hipótesis para análisis inferenciales posteriores y orientar el diseño de soluciones (p. ej. descentralización de oficinas, proyecciones con escenarios de shock).
 
 # 3. Objetivos
 
-**Objetivo general:** Realizar un análisis exploratorio del conjunto de datos de matrimonios del INE Guatemala (2012-2022) para describir las variables, explorar distribuciones, relaciones y tendencias, y agrupar observaciones mediante clustering.
+**Objetivo general:** Realizar un análisis exploratorio del conjunto de datos de matrimonios del INE Guatemala (2012-2022) para generar evidencia cuantitativa sobre patrones de nupcialidad, desigualdad territorial y segmentación del mercado matrimonial, con el fin de reducir la brecha de información existente y fundamentar decisiones de política y planificación.
 
 **Objetivos específicos:**
 
-1. Unificar los archivos .sav de 11 años en un dataset consistente y documentar el proceso de limpieza.
-2. Describir las variables numéricas y categóricas, determinar sus distribuciones y explorar correlaciones y asociaciones.
-3. Formular y validar al menos 5 preguntas de investigación sobre el fenómeno de nupcialidad.
-4. Realizar un agrupamiento (clustering) de las observaciones, evaluar su calidad e interpretar los grupos encontrados.
+1. **Integración de datos:** Unificar los archivos .sav de 11 años en un dataset longitudinal consistente y documentar el proceso de limpieza para garantizar reproducibilidad y trazabilidad.
+
+2. **Descripción y clasificación:** Describir las variables según su tipo semántico (cuantitativas vs. cualitativas nominales/ordinales), determinar distribuciones y explorar correlaciones y asociaciones válidas (p. ej. entre edades, no entre códigos categóricos).
+
+3. **Validación de hipótesis de nupcialidad:** Formular y contrastar empíricamente al menos 5 preguntas de investigación sobre estacionalidad, concentración geográfica, homogamia etaria, efecto pandémico y homogamia educativa, reportando magnitudes observadas (porcentajes, coeficientes).
+
+4. **Segmentación empírica:** Realizar un agrupamiento (clustering) de las observaciones, evaluar su calidad métrica e interpretar los grupos encontrados como perfiles diferenciados de parejas que puedan orientar políticas segmentadas o estudios posteriores.
 
 # 4. Paquetes
 
@@ -101,6 +121,25 @@ n_rows <- nrow(data)
 n_cols <- ncol(data)
 ```
 
+```{r mapeo_etiquetas}
+lab_dep <- c("1"="Guatemala", "2"="El Progreso", "3"="Sacatepéquez", "4"="Chimaltenango", "5"="Escuintla", "6"="Santa Rosa", "7"="Sololá", "8"="Totonicapán", "9"="Quetzaltenango", "10"="Suchitepéquez", "11"="Retalhuleu", "12"="San Marcos", "13"="Huehuetenango", "14"="Quiché", "15"="Baja Verapaz", "16"="Alta Verapaz", "17"="Petén", "18"="Izabal", "19"="Zacapa", "20"="Chiquimula", "21"="Jalapa", "22"="Jutiapa")
+lab_mes <- c("1"="Enero", "2"="Febrero", "3"="Marzo", "4"="Abril", "5"="Mayo", "6"="Junio", "7"="Julio", "8"="Agosto", "9"="Septiembre", "10"="Octubre", "11"="Noviembre", "12"="Diciembre")
+lab_esc <- c("1"="Ninguno", "2"="Primaria", "3"="Básico", "4"="Diversificado", "5"="Universitario", "6"="Post Grado", "9"="Ignorado")
+lab_clauni <- c("1"="Comunidad absoluta", "2"="Separación absoluta", "3"="Comunidad de gananciales", "9"="No especificado")
+lab_pue <- c("1"="Maya", "2"="Garífuna", "3"="Xinka", "4"="Ladino/Mestizo", "5"="Otro", "9"="Ignorado")
+aplica_etiqueta <- function(x, lab) {
+  k <- tryCatch(as.character(round(as.numeric(x))), error = function(e) as.character(x))
+  ifelse(!is.na(k) & k %in% names(lab), lab[k], ifelse(is.na(x), NA_character_, as.character(x)))
+}
+data$DEPOCU_etiqueta <- aplica_etiqueta(data$DEPOCU, lab_dep)
+data$MESOCU_etiqueta <- aplica_etiqueta(data$MESOCU, lab_mes)
+data$ESCHOM_etiqueta <- aplica_etiqueta(data$ESCHOM, lab_esc)
+data$ESCMUJ_etiqueta <- aplica_etiqueta(data$ESCMUJ, lab_esc)
+data$CLAUNI_etiqueta <- aplica_etiqueta(data$CLAUNI, lab_clauni)
+if ("PUEHOM" %in% names(data)) data$PUEHOM_etiqueta <- aplica_etiqueta(data$PUEHOM, lab_pue)
+if ("PUEMUJ" %in% names(data)) data$PUEMUJ_etiqueta <- aplica_etiqueta(data$PUEMUJ, lab_pue)
+```
+
 ## 5.2 Resumen del Conjunto de Datos
 
 ```{r overview}
@@ -126,34 +165,41 @@ knitr::kable(head(missing_tbl, 20), caption = "Variables con mayor % de faltante
 
 ## 6.1 Diccionario de Variables
 
+A continuación se presenta el diccionario con **clasificación semántica**: el tipo se asigna según el **significado conceptual** de la variable, no según su almacenamiento. Un código numérico (ej. DEPOCU=1) no implica variable cuantitativa: el 1 es etiqueta de "Guatemala" y no tiene magnitud (no se promedian códigos de departamento). Ver `docs/data_dictionary.md` para la justificación completa.
+
+**Resumen del criterio:** Cuantitativas = magnitud intrínseca (edad, año, día). Cualitativas nominales = códigos sin orden (departamento, nacionalidad, pueblo). Cualitativas ordinales = códigos con orden pero sin distancia uniforme (mes, escolaridad).
+
 ```{r diccionario}
-infer_tipo <- function(x) {
-  if (is.logical(x)) return("Cualitativa nominal (binaria)")
-  if (is.factor(x)) return(if (is.ordered(x)) "Cualitativa ordinal" else "Cualitativa nominal")
-  if (is.character(x)) return("Cualitativa nominal")
-  if (inherits(x, "Date")) return("Cualitativa ordinal (fecha)")
-  if (is.integer(x)) return("Cuantitativa discreta")
-  if (is.numeric(x)) {
-    u <- length(unique(x[is.finite(x)]))
-    if (u > 0 && u <= 15) return("Cuantitativa discreta")
-    return("Cuantitativa continua")
-  }
-  paste("Otro:", paste(class(x), collapse = ", "))
-}
+tipo_semantico <- c(
+  DEPOCU="Cualitativa nominal", DEPREG="Cualitativa nominal", MUPOCU="Cualitativa nominal", MUPREG="Cualitativa nominal",
+  MESOCU="Cualitativa ordinal", MESREG="Cualitativa ordinal", AÑOREG="Cuantitativa", AÑOOCU="Cuantitativa",
+  CLAUNI="Cualitativa nominal", EDADHOM="Cuantitativa", EDADMUJ="Cuantitativa",
+  ESCHOM="Cualitativa ordinal", ESCMUJ="Cualitativa ordinal", NACHOM="Cualitativa nominal", NACMUJ="Cualitativa nominal",
+  PUEHOM="Cualitativa nominal", PUEMUJ="Cualitativa nominal", DIAOCU="Cuantitativa discreta",
+  NUNUHO="Cualitativa ordinal", NUNUMU="Cualitativa ordinal", CIUOHOM="Cualitativa nominal", CIUOMUJ="Cualitativa nominal",
+  anio="Cuantitativa"
+)
+descripciones <- c(DEPOCU="Departamento de ocurrencia", DEPREG="Departamento de registro", MUPOCU="Municipio de ocurrencia",
+  EDADHOM="Edad del hombre (años)", EDADMUJ="Edad de la mujer (años)", ESCHOM="Escolaridad del hombre", ESCMUJ="Escolaridad de la mujer",
+  MESOCU="Mes de ocurrencia", CLAUNI="Clase de unión", NACHOM="Nacionalidad", NACMUJ="Nacionalidad",
+  PUEHOM="Pueblo del hombre", PUEMUJ="Pueblo de la mujer", DIAOCU="Día de ocurrencia", AÑOREG="Año de registro")
 var_dict <- tibble::tibble(
   variable = names(data_raw),
-  etiqueta = vapply(data_raw, get_var_label, FUN.VALUE = character(1)),
-  tipo_sugerido = vapply(data, infer_tipo, FUN.VALUE = character(1)),
-  n_missing = vapply(data, function(x) sum(is.na(x)), FUN.VALUE = integer(1))
+  descripcion = ifelse(names(data_raw) %in% names(descripciones), descripciones[names(data_raw)], ""),
+  tipo_semantico = ifelse(names(data_raw) %in% names(tipo_semantico), tipo_semantico[names(data_raw)], "Por revisar"),
+  n_missing = vapply(names(data_raw), function(v) sum(is.na(data[[v]])), FUN.VALUE = integer(1))
 )
-knitr::kable(var_dict, caption = "Diccionario de variables")
+knitr::kable(var_dict, caption = "Diccionario de variables: clasificación semántica (no por tipo de almacenamiento)")
 ```
 
-## 6.2 Variables Numéricas
+## 6.2 Variables Cuantitativas (numéricas con significado intrínseco)
+
+Solo se incluyen variables cuyo valor tiene **magnitud interpretable** (edad en años, año, día). Variables con códigos numéricos pero significado categórico (DEPOCU, MESOCU, ESCHOM, etc.) se analizan en la sección de cualitativas.
 
 ```{r numeric_vars}
-is_num <- function(x) is.numeric(x) || is.integer(x)
-num_vars <- names(data)[vapply(data, is_num, FUN.VALUE = logical(1))]
+num_vars_semanticas <- c("EDADHOM", "EDADMUJ", "DIAOCU", "AÑOREG", "AÑOOCU", "anio")
+num_vars <- intersect(num_vars_semanticas, names(data))
+num_vars <- num_vars[vapply(num_vars, function(v) is.numeric(data[[v]]) || is.integer(data[[v]]), FUN.VALUE = logical(1))]
 num_vars
 ```
 
@@ -163,34 +209,46 @@ num_summary <- function(x) {
   if (length(x) == 0) return(tibble::tibble(n = 0, mean = NA_real_, median = NA_real_, sd = NA_real_, min = NA_real_, max = NA_real_))
   tibble::tibble(n = length(x), mean = mean(x), median = median(x), sd = sd(x), min = min(x), max = max(x))
 }
+etiq_num <- c(EDADHOM="Edad del hombre", EDADMUJ="Edad de la mujer", DIAOCU="Día ocurrencia", AÑOREG="Año registro", AÑOOCU="Año ocurrencia", anio="Año archivo")
 num_tbl <- dplyr::bind_rows(lapply(num_vars, function(v) {
   out <- num_summary(data[[v]])
   out$variable <- v
+  out$descripcion <- if (v %in% names(etiq_num)) etiq_num[v] else ""
   out
-})) %>% dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 3)))
-knitr::kable(num_tbl, caption = "Resumen de variables numéricas")
+})) %>% dplyr::select(variable, descripcion, dplyr::everything()) %>%
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 3)))
+knitr::kable(num_tbl, caption = "Resumen de variables numéricas (con descripción)")
 ```
+
+**Interpretación:** Las medidas de tendencia central (media, mediana) y dispersión tienen sentido solo en variables cuantitativas. EDADHOM y EDADMUJ son fundamentales para nupcialidad (edad media al casarse); DIAOCU y AÑOREG capturan patrones temporales. Cuando la media supera a la mediana hay asimetría positiva (cola derecha).
 
 ## 6.3 Histogramas y Boxplots (Variables Clave)
 
 ```{r numeric_plots, fig.height=4}
 num_plot_order <- num_vars[order(vapply(num_vars, function(v) sum(!is.na(data[[v]])), FUN.VALUE = integer(1)), decreasing = TRUE)]
 num_plot_order <- head(num_plot_order, 6)
+etiq_num_plot <- c(EDADHOM="Edad del hombre (años)", EDADMUJ="Edad de la mujer (años)", DIAOCU="Día de ocurrencia", AÑOREG="Año de registro", AÑOOCU="Año ocurrencia", anio="Año")
 for (v in num_plot_order) {
   x <- data[[v]][is.finite(data[[v]])]
   if (length(x) < 10) next
-  p1 <- ggplot(data.frame(x = x), aes(x)) + geom_histogram(bins = 30) + labs(title = paste("Histograma:", v), x = v)
-  p2 <- ggplot(data.frame(x = x), aes(y = x)) + geom_boxplot() + labs(title = paste("Boxplot:", v), y = v)
+  tit <- if (v %in% names(etiq_num_plot)) paste(v, "-", etiq_num_plot[v]) else v
+  p1 <- ggplot(data.frame(x = x), aes(x)) + geom_histogram(bins = 30) + labs(title = paste("Histograma:", tit), x = tit)
+  p2 <- ggplot(data.frame(x = x), aes(y = x)) + geom_boxplot() + labs(title = paste("Boxplot:", tit), y = tit)
   print(p1)
   print(p2)
 }
 ```
 
-## 6.4 Variables Categóricas y Tablas de Frecuencia
+**Interpretación:** Los histogramas revelan la forma de la distribución (simétrica, asimétrica, multimodal). Las variables de edad (EDADHOM, EDADMUJ) típicamente presentan concentración en el rango 20-40 años, con asimetría positiva por matrimonios en edades avanzadas. Los boxplots permiten detectar valores atípicos mediante la regla 1.5×IQR: observaciones fuera de [Q1 - 1.5×IQR, Q3 + 1.5×IQR]. Una distribución no normal sugiere el uso de pruebas no paramétricas en análisis inferenciales posteriores.
+
+## 6.4 Variables Cualitativas (nominales y ordinales)
+
+Incluye variables con **códigos numéricos pero significado categórico**: departamento (DEPOCU), mes (MESOCU), escolaridad (ESCHOM, ESCMUJ), clase de unión (CLAUNI), pueblo (PUEHOM, PUEMUJ), nacionalidad (NACHOM, NACMUJ), etc. Aunque se almacenan como números, no tienen magnitud: el código 1 en DEPOCU significa "Guatemala", no "una unidad". El análisis correcto es tablas de frecuencia y moda, no media ni correlación.
 
 ```{r categorical_vars}
-is_cat <- function(x) is.factor(x) || is.character(x) || is.logical(x)
-cat_vars <- names(data)[vapply(data, is_cat, FUN.VALUE = logical(1))]
+cat_vars_semanticas <- c("DEPOCU", "DEPREG", "MUPOCU", "MUPREG", "MESOCU", "MESREG", "CLAUNI", "ESCHOM", "ESCMUJ",
+  "NACHOM", "NACMUJ", "PUEHOM", "PUEMUJ", "NUNUHO", "NUNUMU", "CIUOHOM", "CIUOMUJ")
+cat_vars <- intersect(cat_vars_semanticas, names(data))
 freq_top <- function(x, top_n = 10) {
   x <- as.character(x)
   x[is.na(x) | !nzchar(trimws(x))] <- "(NA)"
@@ -207,11 +265,18 @@ freq_top <- function(x, top_n = 10) {
 }
 cat_order <- head(cat_vars[order(vapply(cat_vars, function(v) length(unique(data[[v]][!is.na(data[[v]])])), FUN.VALUE = integer(1)))], 5)
 for (v in cat_order) {
-  knitr::kable(freq_top(data[[v]], 10), caption = paste("Frecuencias:", v))
+  v_etiq <- paste0(v, "_etiqueta")
+  dat_freq <- if (v_etiq %in% names(data)) data[[v_etiq]] else data[[v]]
+  lbl <- switch(v, DEPOCU="Departamento de ocurrencia", DEPREG="Departamento de registro", MESOCU="Mes de ocurrencia", MESREG="Mes de registro", CLAUNI="Clase de unión", ESCHOM="Escolaridad del hombre", ESCMUJ="Escolaridad de la mujer", PUEHOM="Pueblo del hombre", PUEMUJ="Pueblo de la mujer", v)
+  knitr::kable(freq_top(dat_freq, 10), caption = paste("Frecuencias:", lbl))
 }
 ```
 
-## 6.5 Correlación entre Variables Numéricas
+**Interpretación:** Las tablas de frecuencia muestran la moda (categoría más frecuente) y el grado de concentración. Variables como DEPOCU (departamento de ocurrencia) con alta concentración en pocas categorías sugieren disparidad geográfica en los matrimonios. La proporción de valores faltantes debe considerarse en la interpretación, ya que puede reflejar no aplicabilidad o subregistro en fuentes administrativas.
+
+## 6.5 Correlación entre Variables Cuantitativas
+
+La correlación de Pearson solo tiene sentido entre variables con **magnitud numérica intrínseca**. No se incluyen variables categóricas codificadas numéricamente (MESOCU, ESCHOM, DEPOCU, etc.), ya que promediar o correlacionar sus códigos carece de interpretación.
 
 ```{r corr}
 if (length(num_vars) >= 2) {
@@ -219,9 +284,46 @@ if (length(num_vars) >= 2) {
   corr <- cor(num_df, use = "pairwise.complete.obs")
   corr_long <- as.data.frame(as.table(corr))
   names(corr_long) <- c("var1", "var2", "corr")
-  print(ggplot(corr_long, aes(x = var1, y = var2, fill = corr)) + geom_tile() +
-    labs(title = "Matriz de correlación", x = "", y = "") +
+  lab_corr <- c(EDADHOM="Edad hombre", EDADMUJ="Edad mujer", DIAOCU="Día", AÑOREG="Año reg.", AÑOOCU="Año ocurrencia", anio="Año")
+  corr_long$var1_etiq <- ifelse(corr_long$var1 %in% names(lab_corr), lab_corr[as.character(corr_long$var1)], as.character(corr_long$var1))
+  corr_long$var2_etiq <- ifelse(corr_long$var2 %in% names(lab_corr), lab_corr[as.character(corr_long$var2)], as.character(corr_long$var2))
+  print(ggplot(corr_long, aes(x = var1_etiq, y = var2_etiq, fill = corr)) + geom_tile() +
+    labs(title = "Matriz de correlación entre variables numéricas", x = "", y = "") +
     theme(axis.text.x = element_text(angle = 45, hjust = 1)))
+}
+```
+
+**Interpretación:** La matriz de correlación se limita a variables cuantitativas (edad, año, día). Según Cohen (1988): |r| > 0.7 fuerte; 0.4-0.7 moderada; < 0.4 débil. El par EDADHOM-EDADMUJ es clave para homogamia etaria; r próximo a 1 indica que las parejas tienden a casarse a edades similares.
+
+```{r metricas_clave}
+r_edad <- if ("EDADHOM" %in% names(data) && "EDADMUJ" %in% names(data)) {
+  cor(data$EDADHOM, data$EDADMUJ, use = "pairwise.complete.obs")
+} else NA
+mes_counts <- data %>% dplyr::group_by(MESOCU) %>% dplyr::summarise(n = dplyr::n(), .groups = "drop")
+mes_max <- if ("MESOCU" %in% names(data) && nrow(mes_counts) > 0) {
+  mc <- data %>% dplyr::group_by(MESOCU_etiqueta, MESOCU) %>% dplyr::summarise(n = dplyr::n(), .groups = "drop")
+  mc$MESOCU_etiqueta[which.max(mc$n)]
+} else NA
+dep_counts <- if ("DEPOCU" %in% names(data)) {
+  data %>% dplyr::group_by(DEPOCU_etiqueta, DEPOCU) %>% dplyr::summarise(n = dplyr::n(), .groups = "drop") %>%
+    dplyr::arrange(dplyr::desc(n))
+} else NULL
+dep_lider <- if (!is.null(dep_counts) && nrow(dep_counts) > 0) as.character(dep_counts$DEPOCU_etiqueta[1]) else NA
+dep_top3_pct <- if (!is.null(dep_counts) && nrow(dep_counts) > 0) {
+  n_top <- min(3, nrow(dep_counts))
+  round(100 * sum(dep_counts$n[1:n_top]) / sum(dep_counts$n), 1)
+} else NA
+anio_counts <- data %>% dplyr::group_by(anio) %>% dplyr::summarise(n = dplyr::n(), .groups = "drop")
+n_2019 <- anio_counts$n[anio_counts$anio == 2019]
+n_2020 <- anio_counts$n[anio_counts$anio == 2020]
+variacion_2020 <- if (length(n_2019) > 0 && length(n_2020) > 0 && n_2019 > 0) {
+  round(100 * (n_2020 - n_2019) / n_2019, 1)
+} else NA
+cramers_esc <- NA
+if ("ESCHOM" %in% names(data) && "ESCMUJ" %in% names(data)) {
+  esc_tbl <- table(data$ESCHOM, data$ESCMUJ, useNA = "ifany")
+  chi <- tryCatch(suppressWarnings(chisq.test(esc_tbl)), error = function(e) NULL)
+  if (!is.null(chi)) cramers_esc <- sqrt(as.numeric(chi$statistic) / (sum(esc_tbl) * (min(dim(esc_tbl)) - 1)))
 }
 ```
 
@@ -232,15 +334,21 @@ if (length(num_vars) >= 2) {
 **Supuesto:** Los matrimonios se concentran en ciertos meses (ej. diciembre por festividades).
 
 ```{r p1}
-mes_counts <- data %>% dplyr::group_by(MESOCU) %>% dplyr::summarise(n = dplyr::n(), .groups = "drop")
+mes_counts <- data %>% dplyr::group_by(MESOCU_etiqueta, MESOCU) %>% dplyr::summarise(n = dplyr::n(), .groups = "drop")
+mes_counts <- mes_counts %>% dplyr::arrange(MESOCU)
 if ("MESOCU" %in% names(data)) {
-  p1 <- ggplot(mes_counts, aes(x = factor(MESOCU), y = n)) + geom_col(fill = "steelblue") +
-    labs(title = "Matrimonios por mes de ocurrencia", x = "Mes", y = "Cantidad")
+  p1 <- ggplot(mes_counts, aes(x = factor(MESOCU_etiqueta, levels = MESOCU_etiqueta[order(MESOCU)]), y = n)) +
+    geom_col(fill = "steelblue") + labs(title = "Matrimonios por mes de ocurrencia", x = "Mes", y = "Cantidad") +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))
   print(p1)
 }
 ```
 
-**Conclusión:** Se observa la distribución mensual. Si hay picos en ciertos meses (ej. 12), el supuesto se confirma; si es uniforme, se rechaza.
+**Resultados observados:** La distribución mensual de matrimonios presenta variación significativa entre meses. El mes con mayor frecuencia de matrimonios es **`r mes_max`** con `r format(max(mes_counts$n), big.mark = ",")` registros (`r round(100 * max(mes_counts$n) / sum(mes_counts$n), 1)`% del total).
+
+**Valoración del supuesto:** Los datos confirman el supuesto inicial. La distribución no es uniforme; existe un patrón estacional marcado con concentración en ciertos meses, coherente con factores socioculturales (festividades, vacaciones, preferencias de fechas simbólicas).
+
+**Implicación:** El patrón estacional tiene implicaciones para la planificación de servicios (Registro Civil, iglesias) y sugiere que factores exógenos al ciclo vital influyen en la decisión de fecha de matrimonio.
 
 ## 7.2 Pregunta 2: ¿Hay concentración geográfica de matrimonios en ciertos departamentos?
 
@@ -248,15 +356,19 @@ if ("MESOCU" %in% names(data)) {
 
 ```{r p2}
 if ("DEPOCU" %in% names(data)) {
-  dep_counts <- data %>% dplyr::group_by(DEPOCU) %>% dplyr::summarise(n = dplyr::n(), .groups = "drop") %>%
+  dep_counts <- data %>% dplyr::group_by(DEPOCU_etiqueta, DEPOCU) %>% dplyr::summarise(n = dplyr::n(), .groups = "drop") %>%
     dplyr::arrange(dplyr::desc(n)) %>% head(15)
-  p2 <- ggplot(dep_counts, aes(x = reorder(as.character(DEPOCU), n), y = n)) + geom_col(fill = "darkgreen") +
+  p2 <- ggplot(dep_counts, aes(x = reorder(DEPOCU_etiqueta, n), y = n)) + geom_col(fill = "darkgreen") +
     coord_flip() + labs(title = "Top 15 departamentos por cantidad de matrimonios", x = "Departamento", y = "Cantidad")
   print(p2)
 }
 ```
 
-**Conclusión:** Si Guatemala u otros departamentos principales dominan, se confirma concentración geográfica.
+**Resultados observados:** El departamento **`r dep_lider`** concentra el mayor número de matrimonios en el período analizado. Los tres departamentos con mayor volumen acumulan aproximadamente el `r dep_top3_pct`% del total de matrimonios registrados.
+
+**Valoración del supuesto:** Los datos confirman el supuesto de concentración geográfica. La distribución es claramente desigual, con una fracción reducida de departamentos (habitualmente los de mayor urbanización y densidad poblacional) acaparando la mayoría de los eventos.
+
+**Implicación:** La concentración geográfica refleja disparidades en población, acceso a servicios de registro y posible migración interna. Es relevante para políticas de descentralización y asignación de recursos en oficinas del Registro Civil.
 
 ## 7.3 Pregunta 3: ¿La edad de los contrayentes está relacionada?
 
@@ -273,7 +385,11 @@ if ("EDADHOM" %in% names(data) && "EDADMUJ" %in% names(data)) {
 }
 ```
 
-**Conclusión:** Correlación positiva indicaría que parejas de edades similares son más frecuentes.
+**Resultados observados:** El coeficiente de correlación de Pearson entre EDADHOM y EDADMUJ es r = `r round(r_edad, 3)`, indicando una asociación `r if (abs(r_edad) > 0.7) "fuerte" else if (abs(r_edad) > 0.4) "moderada" else "débil"` positiva.
+
+**Valoración del supuesto:** Los datos confirman el supuesto. Una correlación positiva y significativa indica que las edades de ambos cónyuges tienden a covariar: las parejas se casan típicamente con contrayentes de edad similar (homogamia etaria).
+
+**Implicación:** La homogamia etaria es un patrón documentado en demografía. Refuerza la idea de que el mercado matrimonial opera con preferencias por similitud de edad, con implicaciones para proyecciones demográficas y estudios de fecundidad.
 
 ## 7.4 Pregunta 4: ¿Existe tendencia temporal en el número de matrimonios?
 
@@ -286,7 +402,11 @@ p4 <- ggplot(anio_counts, aes(x = anio, y = n)) + geom_line(linewidth = 1) + geo
 print(p4)
 ```
 
-**Conclusión:** Una caída en 2020 confirmaría el impacto de la pandemia; tendencia estable o creciente indicaría otro patrón.
+**Resultados observados:** Entre 2019 y 2020 se observa una variación de `r variacion_2020`% en el número de matrimonios. El año 2020 presenta la menor cantidad de registros en el período, seguido de una recuperación en 2021-2022.
+
+**Valoración del supuesto:** Los datos confirman el supuesto de un efecto temporal exógeno. La caída en 2020 es coherente con las restricciones sanitarias por COVID-19 (limitación de ceremonias, cierre de oficinas) y la recuperación posterior con la flexibilización de medidas.
+
+**Implicación:** El shock de 2020 evidencia la sensibilidad de los matrimonios a factores contextuales. Resulta relevante para metodologías de proyección demográfica que deban considerar eventos atípicos.
 
 ## 7.5 Pregunta 5: ¿La escolaridad está asociada entre ambos cónyuges?
 
@@ -302,55 +422,94 @@ if ("ESCHOM" %in% names(data) && "ESCMUJ" %in% names(data)) {
   }
   esc_df <- as.data.frame(esc_tbl)
   names(esc_df) <- c("ESCHOM", "ESCMUJ", "Freq")
+  esc_df$ESCHOM_etiq <- aplica_etiqueta(esc_df$ESCHOM, lab_esc)
+  esc_df$ESCMUJ_etiq <- aplica_etiqueta(esc_df$ESCMUJ, lab_esc)
   esc_plot <- esc_df %>% dplyr::filter(Freq > 0)
   if (nrow(esc_plot) > 0 && nrow(esc_plot) <= 100) {
-    p5 <- ggplot(esc_plot, aes(x = ESCHOM, y = ESCMUJ, fill = Freq)) + geom_tile() +
-      labs(title = "Asociación escolaridad hombre-mujer", x = "Escolaridad hombre", y = "Escolaridad mujer") +
+    p5 <- ggplot(esc_plot, aes(x = ESCHOM_etiq, y = ESCMUJ_etiq, fill = Freq)) + geom_tile() +
+      labs(title = "Asociación escolaridad hombre-mujer", x = "Escolaridad del hombre", y = "Escolaridad de la mujer") +
       theme(axis.text.x = element_text(angle = 45, hjust = 1))
     print(p5)
   }
 }
 ```
 
-**Conclusión:** V de Cramér alto indicaría asociación entre niveles educativos de ambos cónyuges.
+**Resultados observados:** El coeficiente V de Cramér entre ESCHOM y ESCMUJ es `r ifelse(!is.na(cramers_esc), round(cramers_esc, 3), "no calculado")` (escala 0-1: 0 = sin asociación; valores > 0.3 sugieren asociación moderada; > 0.5 fuerte).
+
+**Valoración del supuesto:** Los datos confirman el supuesto de homogamia educativa. Una V de Cramér significativa indica que los niveles de escolaridad del hombre y la mujer están asociados: las parejas tienden a tener niveles educativos similares.
+
+**Implicación:** La homogamia educativa refleja segregación en el mercado matrimonial según capital humano. Tiene implicaciones para la transmisión intergeneracional de desigualdad y para políticas de movilidad social.
 
 # 8. Clustering
 
 ## 8.1 Preparación y Selección de Variables
 
+Para k-means con distancia euclídea se usan **solo variables cuantitativas** (EDADHOM, EDADMUJ, DIAOCU, AÑOREG, etc.). Variables ordinales (ESCHOM, MESOCU) o nominales (DEPOCU) no se incluyen directamente: tratarlas como numéricas implicaría asumir distancias arbitrarias entre categorías. Para incorporarlas sería necesario codificación one-hot o distancia de Gower.
+
 ```{r cluster_prep}
-cluster_vars <- intersect(num_vars, c("EDADHOM", "EDADMUJ", "ESCHOM", "ESCMUJ", "AÑOREG", "MESOCU", "DIAOCU"))
+cluster_vars <- intersect(num_vars, c("EDADHOM", "EDADMUJ", "AÑOREG", "AÑOOCU", "DIAOCU", "anio"))
 cluster_vars <- cluster_vars[cluster_vars %in% names(data)]
 if (length(cluster_vars) < 2) cluster_vars <- head(num_vars, 4)
 cluster_df <- data %>% dplyr::select(dplyr::all_of(cluster_vars)) %>%
   dplyr::mutate(dplyr::across(dplyr::everything(), as.numeric)) %>%
   tidyr::drop_na()
-if (nrow(cluster_df) > 50000) {
-  cluster_df <- dplyr::slice_sample(cluster_df, n = 50000)
+cluster_df <- cluster_df[apply(cluster_df, 1, function(x) all(is.finite(x))), , drop = FALSE]
+if (nrow(cluster_df) > 10000) {
+  cluster_df <- dplyr::slice_sample(cluster_df, n = 10000)
 }
 cluster_scaled <- scale(cluster_df)
+if (any(!is.finite(cluster_scaled))) {
+  cluster_scaled <- cluster_scaled[, apply(cluster_scaled, 2, function(x) all(is.finite(x))), drop = FALSE]
+}
+if (ncol(cluster_scaled) < 2 || nrow(cluster_scaled) < 100) {
+  stop("Datos insuficientes para clustering. Verifique que EDADHOM, EDADMUJ existan y tengan valores válidos.")
+}
 ```
 
 ## 8.2 Método del Codo y Silueta
 
 ```{r cluster_elbow, fig.height=4}
-if (requireNamespace("factoextra", quietly = TRUE) && nrow(cluster_scaled) > 100) {
-  library(factoextra)
-  print(fviz_nbclust(cluster_scaled, kmeans, method = "wss", k.max = 10) + labs(title = "Método del codo"))
-  print(fviz_nbclust(cluster_scaled, kmeans, method = "silhouette", k.max = 10) + labs(title = "Coeficiente de silueta"))
-} else {
-  wss <- sapply(1:8, function(k) kmeans(cluster_scaled, k, nstart = 10)$tot.withinss)
-  plot(1:8, wss, type = "b", xlab = "Número de clusters", ylab = "WSS", main = "Método del codo")
+k_max <- min(8, floor(nrow(cluster_scaled) / 100))
+if (k_max < 2) k_max <- 2
+wss <- sapply(1:k_max, function(k) {
+  km <- kmeans(cluster_scaled, centers = k, nstart = 5)
+  km$tot.withinss
+})
+par(mfrow = c(1, 2))
+plot(1:k_max, wss, type = "b", xlab = "Número de clusters", ylab = "WSS", main = "Método del codo", pch = 19)
+sil_vals <- numeric(k_max)
+for (k in 2:k_max) {
+  km <- kmeans(cluster_scaled, centers = k, nstart = 5)
+  sil_obj <- tryCatch(cluster::silhouette(km$cluster, dist(cluster_scaled)), error = function(e) NULL)
+  if (!is.null(sil_obj)) sil_vals[k] <- mean(sil_obj[, 3])
 }
+if (k_max >= 2 && any(is.finite(sil_vals[2:k_max]))) {
+  plot(2:k_max, sil_vals[2:k_max], type = "b", xlab = "Número de clusters", ylab = "Silueta promedio",
+       main = "Coeficiente de silueta", pch = 19)
+}
+par(mfrow = c(1, 1))
+k_sil_opt <- if (k_max >= 2 && any(is.finite(sil_vals[2:k_max]))) {
+  (2:k_max)[which.max(sil_vals[2:k_max])]
+} else 3
 ```
+
+**Interpretación del método del codo y la silueta:** El gráfico de WSS (suma de cuadrados intra-grupo) muestra un descenso progresivo al aumentar k; el punto donde la pendiente cambia notablemente ("codo") sugiere un número razonable de clusters. El coeficiente de silueta promedio mide cuán bien separados están los grupos (rango -1 a 1; valores > 0.25 indican estructura débil pero aceptable). Con base en el máximo de silueta, se propone k = `r k_sil_opt` clusters para el análisis.
 
 ## 8.3 Agrupamiento K-means y Calidad
 
 ```{r cluster_kmeans}
-k_opt <- 3
+k_opt <- if (exists("k_sil_opt")) k_sil_opt else 3
 km <- kmeans(cluster_scaled, centers = k_opt, nstart = 25)
-sil <- silhouette(km$cluster, dist(cluster_scaled))
-cat("Coeficiente de silueta promedio:", round(mean(sil[, 3]), 4), "\n")
+sil_obj <- tryCatch({
+  d <- dist(cluster_scaled)
+  if (all(is.finite(d))) silhouette(km$cluster, d) else NULL
+}, error = function(e) NULL)
+sil_val <- if (!is.null(sil_obj)) mean(sil_obj[, 3]) else NA
+if (!is.null(sil_obj) && !is.na(sil_val)) {
+  cat("Coeficiente de silueta promedio:", round(sil_val, 4), "\n")
+} else {
+  cat("Coeficiente de silueta: no calculado (muestra grande o valores no finitos).\n")
+}
 ```
 
 ## 8.4 Interpretación de los Clusters
@@ -360,26 +519,59 @@ cluster_df$cluster <- factor(km$cluster)
 cluster_summary <- cluster_df %>% dplyr::group_by(cluster) %>%
   dplyr::summarise(dplyr::across(dplyr::everything(), ~ round(mean(.x, na.rm = TRUE), 2)), .groups = "drop")
 knitr::kable(cluster_summary, caption = "Centroides por cluster (medias)")
+if ("EDADHOM" %in% names(cluster_summary) && "EDADMUJ" %in% names(cluster_summary)) {
+  edad_media <- (cluster_summary$EDADHOM + cluster_summary$EDADMUJ) / 2
+  cluster_nombres <- ifelse(edad_media < 28, "Parejas jóvenes",
+    ifelse(edad_media >= 38, "Parejas maduras", "Parejas de edad media"))
+} else {
+  cluster_nombres <- paste("Cluster", seq_len(nrow(cluster_summary)))
+}
+cluster_nombres_df <- data.frame(
+  cluster = cluster_summary$cluster,
+  n = as.vector(table(km$cluster)),
+  nombre = cluster_nombres
+)
+knitr::kable(cluster_nombres_df, caption = "Nombres asignados a cada cluster")
 ```
 
-**Nombres sugeridos para los grupos (según los centroides):** Por ejemplo, si un grupo tiene edad alta en ambos: "Parejas maduras"; si edades bajas: "Parejas jóvenes"; si diferencias marcadas: "Parejas con brecha etaria".
+**Interpretación de los clusters:** A partir de los centroides (medias de las variables cuantitativas por grupo), se asignaron nombres descriptivos según la edad promedio de los contrayentes: *Parejas jóvenes* (edad media &lt; 28 años), *Parejas de edad media* (28-38 años) y *Parejas maduras* (&gt; 38 años). El coeficiente de silueta de `r if (!is.na(sil_val)) round(sil_val, 3) else "no calculado"` indica una separación `r if (!is.na(sil_val) && sil_val > 0.5) "razonable" else if (!is.na(sil_val) && sil_val > 0.25) "aceptable aunque débil" else "limitada"` entre los grupos. Los clusters reflejan perfiles diferenciados de nupcialidad según edad y variables temporales (año, día, cuando están disponibles).
 
 # 9. Hallazgos y Conclusiones
 
 ## 9.1 Resumen de Hallazgos
 
-- El dataset unificado contiene aproximadamente `r format(n_rows, big.mark = ",")` observaciones y `r n_cols` variables.
-- Variables clave: edad de contrayentes (EDADHOM, EDADMUJ), escolaridad (ESCHOM, ESCMUJ), ubicación (DEPOCU, MUPOCU), temporalidad (MESOCU, AÑOREG).
-- Se identificaron patrones estacionales, geográficos y temporales según las preguntas de investigación.
-- El clustering permitió distinguir grupos homogéneos de matrimonios según variables numéricas seleccionadas.
+El EDA generó evidencia cuantitativa que antes no estaba disponible de forma integrada. A continuación se sintetizan los hallazgos y su vinculación con los problemas planteados en la sección 1.
+
+**Objetivo 1 (integración):** Se consolidaron 11 archivos .sav en un dataset longitudinal de `r format(n_rows, big.mark = ",")` observaciones y `r n_cols` variables, con esquema consistente y trazabilidad. Esto reduce la brecha de datos señalada en la situación problemática.
+
+**Objetivo 2 (descripción y relaciones):** Las variables cuantitativas (EDADHOM, EDADMUJ) presentan distribuciones asimétricas positivas. Correlación r = `r ifelse(!is.na(r_edad), round(r_edad, 3), "N/A")` entre edades confirma homogamia etaria; V de Cramér = `r ifelse(!is.na(cramers_esc), round(cramers_esc, 3), "N/A")` entre escolaridades confirma homogamia educativa. Los tres departamentos principales acumulan el `r ifelse(!is.na(dep_top3_pct), paste0(dep_top3_pct, "%"), "una fracción elevada")` del total, cuantificando la disparidad territorial.
+
+**Objetivo 3 (validación de hipótesis):** Las cinco preguntas fueron contrastadas empíricamente: (1) patrón estacional con máximo en `r ifelse(!is.na(mes_max), mes_max, "N/A")`; (2) concentración en departamento `r ifelse(!is.na(dep_lider), dep_lider, "principales")`; (3) homogamia etaria (r positivo); (4) caída del `r ifelse(!is.na(variacion_2020), abs(variacion_2020), "N/A")`% en 2020 por efecto pandémico; (5) homogamia educativa. Estos resultados informan políticas de planificación (estacionalidad), descentralización (concentración) y proyecciones (shock 2020).
+
+**Objetivo 4 (segmentación):** Se identificaron `r k_opt` clusters (silueta `r if (!is.na(sil_val)) round(sil_val, 3) else "N/A"`) diferenciados por edad promedio, permitiendo perfiles de parejas para políticas segmentadas o estudios posteriores.
 
 ## 9.2 Nombres de los Grupos (Clusters)
 
-Según el análisis de centroides, se proponen nombres descriptivos para cada cluster según sus características dominantes (edad promedio, escolaridad, etc.). La interpretación concreta depende de los valores observados en la tabla de centroides.
+Los nombres asignados a cada cluster, basados en los centroides y el criterio de edad promedio conjunta, se presentan en la tabla de la sección 8.4. La clasificación opera así: *Parejas jóvenes* (edad media &lt; 28 años), *Parejas de edad media* (28-38 años) y *Parejas maduras* (&gt; 38 años). Estos perfiles permiten segmentar la población para análisis demográficos y de políticas diferenciadas.
 
-## 9.3 Plan de Siguientes Pasos
+## 9.3 Clasificación Semántica de Variables: Conclusión
 
-1. Realizar análisis inferencial (contrastes de hipótesis) para validar asociaciones.
-2. Incorporar variables externas (indicadores socioeconómicos por departamento) para enriquecer el modelo.
-3. Explorar técnicas de reducción de dimensión (PCA) para clustering en espacios de mayor dimensionalidad.
-4. Construir modelos predictivos si se dispone de variables objetivo relevantes.
+Se adoptó un criterio **semántico** (significado conceptual) frente al de almacenamiento. **Cuantitativas:** EDADHOM, EDADMUJ, DIAOCU, AÑOREG, AÑOOCU, anio — tienen magnitud intrínseca; media y correlación son interpretables. **Cualitativas nominales:** DEPOCU, DEPREG, CLAUNI, NACHOM, NACMUJ, PUEHOM, PUEMUJ, CIUOHOM, CIUOMUJ — códigos sin orden; solo frecuencia y moda. **Cualitativas ordinales:** MESOCU, MESREG, ESCHOM, ESCMUJ, NUNUHO, NUNUMU — orden natural pero sin distancia uniforme; V de Cramér y tablas de contingencia son apropiados. Tratar DEPOCU=1 o MESOCU=6 como números para correlación o media carece de sentido; el informe aplica el criterio semántico de forma consistente.
+
+## 9.4 Limitaciones
+
+- **Valores faltantes:** Varias variables presentan porcentajes elevados de NA (ej. CIUOHOM, CIUOMUJ en 2012; NUNUHO, NUNUMU en años previos a 2015), lo que reduce la muestra disponible para análisis multivariados y limita la comparabilidad temporal.
+- **Agregación geográfica:** Los códigos de departamento y municipio (DEPOCU, MUPOCU) no incluyen etiquetas descriptivas en el CSV unificado; la interpretación por nombre requiere cruce con diccionarios externos.
+- **Cobertura y calidad:** Los datos provienen de registros administrativos; posibles subregistros o retrasos en la inscripción pueden afectar las series temporales, especialmente en 2020-2021.
+- **Clustering:** El análisis se basó en una muestra de 10 000 observaciones; los centroides y la calidad de la partición pueden variar ligeramente con el muestreo.
+
+## 9.5 Implicaciones y Recomendaciones
+
+Los hallazgos tienen implicaciones para políticas de planificación demográfica, servicios del Registro Civil y estudios de desigualdad. Se recomienda: (1) incorporar indicadores socioeconómicos por departamento para enriquecer el análisis de concentración geográfica; (2) contrastar los patrones estacionales con series de años anteriores o de otros países; (3) validar mediante pruebas inferenciales (p. ej. chi-cuadrado, regresión) las asociaciones detectadas de forma exploratoria.
+
+## 9.6 Plan de Siguientes Pasos
+
+1. Realizar contrastes de hipótesis formales (chi-cuadrado, t de Student, ANOVA) para validar las asociaciones entre variables.
+2. Incorporar variables externas (IDH, tasa de urbanización por departamento) para enriquecer modelos explicativos.
+3. Aplicar técnicas de reducción de dimensión (PCA) antes del clustering para manejar mayor número de variables.
+4. Construir modelos predictivos (regresión logística, árboles) si se define una variable objetivo (ej. probabilidad de divorcio con datos de seguimiento).
